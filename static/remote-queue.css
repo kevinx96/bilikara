@@ -1,0 +1,511 @@
+:root {
+  --queue-btn-secondary-bg: rgba(99, 76, 60, 0.08);
+  --queue-btn-secondary-color: #5f4e42;
+
+  --queue-drop-bg: rgba(255, 255, 255, 0.9);
+
+  --menu-toggle-bg: rgba(99, 76, 60, 0.05);
+
+  --queue-accent-glow: rgba(202, 91, 60, 0.38);
+  --queue-accent-glow-shadow: rgba(202, 91, 60, 0.16);
+  --queue-drop-border: rgba(202, 91, 60, 0.28);
+  --queue-drop-shadow: rgba(202, 91, 60, 0.1);
+  --queue-drop-elevation-shadow: 0 14px 30px rgba(79, 56, 39, 0.1);
+  --queue-menu-shadow: 0 8px 24px rgba(79, 56, 39, 0.15);
+}
+
+
+.queue-item {
+  position: relative;
+  gap: 10px;
+  padding: 12px 12px;
+  grid-template-columns: minmax(0, 1fr);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.queue-item-head {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.queue-badge-column {
+  display: grid;
+  grid-template-rows: 44px minmax(12px, auto);
+  justify-items: center;
+  align-content: center;
+  gap: 1px;
+  min-width: 44px;
+}
+
+
+.queue-main {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  align-content: center;
+  min-height: 42px;
+}
+
+.queue-main.is-compact {
+  gap: 6px;
+}
+
+.queue-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
+.queue-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  overflow: hidden;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.queue-requester {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.queue-note {
+  margin-top: 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--muted);
+  display: -webkit-box;
+  overflow: hidden;
+  line-clamp: 1;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.queue-note.hidden {
+  display: none;
+}
+
+.queue-drag-handle.remote-info-button {
+  grid-area: 1 / 1;
+  border: none;
+  border-radius: 10px;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  margin: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+  opacity: 1;
+  cursor: grab;
+  touch-action: none;
+}
+
+.queue-drag-handle,
+.queue-drag-handle * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.queue-drag-handle:active {
+  cursor: grabbing;
+}
+
+.queue-drag-grip {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 20px;
+  height: 20px;
+  margin: auto;
+  color: var(--queue-order-color);
+  pointer-events: none;
+}
+
+.queue-drag-handle.is-drag-ready {
+  grid-row: 1 / 3;
+  align-self: center;
+}
+
+.queue-drag-handle.is-drag-ready .queue-order,
+.queue-drag-handle.is-drag-ready + .queue-state {
+  visibility: hidden;
+}
+
+.queue-drag-handle.is-drag-ready .queue-drag-grip {
+  display: block;
+}
+
+.queue-drag-handle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.queue-state {
+  grid-area: 2 / 1;
+  width: 100%;
+  min-height: 12px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.current-cache-state {
+  width: fit-content;
+  min-height: 28px;
+  padding: 0 10px;
+}
+
+
+.queue-item.ready .queue-state {
+  background: transparent;
+  color: var(--muted);
+}
+
+.queue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
+  min-width: 0;
+  gap: 8px;
+  padding-left: 0;
+}
+
+.queue-actions button,
+.menu-content button {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+.queue-actions .icon-button,
+.menu-content .icon-button {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  flex: 0 0 32px;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.queue-actions .icon-button svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.queue-actions .primary-button,
+.menu-content .primary-button {
+  background: var(--accent);
+}
+
+.queue-actions .secondary-button,
+.queue-actions .ghost-button,
+.menu-content .secondary-button,
+.menu-content .ghost-button {
+  background: var(--queue-btn-secondary-bg);
+}
+
+.queue-actions .secondary-button {
+  color: var(--queue-btn-secondary-color);
+}
+
+.queue-actions .danger-button,
+.menu-content .danger-button {
+  color: var(--danger-btn-color, var(--accent-deep));
+  background: var(--danger-btn-bg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .queue-actions .danger-button:focus-visible {
+    background: var(--danger-btn-hover-bg);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .queue-actions .danger-button:active:not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]) {
+    transform: scale(0.97);
+  }
+}
+
+.queue-list.drag-active,
+.queue-list.drag-active {
+  user-select: none;
+}
+
+.queue-item.dragging {
+  opacity: 0.52;
+  pointer-events: none;
+}
+
+.queue-item.drop-before,
+.queue-item.drop-after {
+  border-color: var(--queue-drop-border);
+  box-shadow:
+    0 0 0 2px var(--queue-drop-shadow),
+    var(--queue-drop-elevation-shadow);
+  background: var(--queue-drop-bg);
+}
+
+.queue-item.drop-before::before,
+.queue-item.drop-after::before {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), var(--queue-accent-glow));
+  box-shadow: 0 6px 16px var(--queue-accent-glow-shadow);
+}
+
+.queue-item.drop-before::after,
+.queue-item.drop-after::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  width: 16px;
+  height: 12px;
+  background: var(--accent);
+  clip-path: polygon(50% 100%, 0 0, 100% 0);
+}
+
+.queue-item.drop-before::before {
+  top: -2px;
+}
+
+.queue-item.drop-before::after {
+  top: -10px;
+}
+
+.queue-item.drop-after::before {
+  bottom: -2px;
+}
+
+.queue-item.drop-after::after {
+  bottom: -10px;
+  transform: rotate(180deg);
+}
+
+@media (max-width: 520px) {
+  .queue-item-head {
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .queue-meta-row {
+    align-items: center;
+  }
+
+  .queue-actions {
+    justify-content: flex-end;
+  }
+}
+
+.queue-item-head {
+  align-items: center;
+}
+
+.queue-main {
+  min-height: 56px;
+  align-content: center;
+  justify-items: start;
+}
+
+.queue-main.is-compact {
+  gap: 8px;
+}
+
+.queue-title {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.queue-requester {
+  min-height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.queue-note,
+.queue-note.hidden {
+  display: none !important;
+}
+
+@media (max-width: 520px) {
+  .queue-main {
+    min-height: 0;
+  }
+
+  .queue-title {
+    font-size: 16px;
+  }
+}
+
+.queue-actions-wrap,
+.history-actions-wrap {
+  position: relative;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+}
+
+.menu-toggle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background: var(--menu-toggle-bg);
+  color: var(--muted);
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menu-content {
+  position: absolute;
+  right: 44px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 6px;
+  box-shadow: var(--queue-menu-shadow);
+  z-index: 100;
+  display: flex;
+  flex-wrap: nowrap;
+  width: max-content;
+  gap: 8px;
+  animation: menuIn 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+.menu-content.no-animate {
+  animation: none !important;
+}
+
+/* The queue panel already blurs the page behind these nested menus. */
+#remote-shell .queue-panel .menu-content {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.menu-content button {
+  flex-shrink: 0;
+}
+
+@keyframes menuIn {
+  from { opacity: 0; transform: translateY(-50%) translateX(10px) scale(0.95); }
+  to { opacity: 1; transform: translateY(-50%) translateX(0) scale(1); }
+}
+
+.menu-content.hidden {
+  display: none;
+}
+
+/* --- DARK COCOA THEME OVERRIDES --- */
+:root[data-theme="dark"] {
+  --queue-btn-secondary-bg: rgba(246, 241, 235, 0.08);
+  --queue-btn-secondary-color: var(--ink);
+
+  --queue-drop-bg: rgba(30, 26, 23, 0.9);
+
+  --menu-toggle-bg: rgba(246, 241, 235, 0.05);
+
+  --queue-accent-glow: rgba(224, 108, 83, 0.38);
+  --queue-accent-glow-shadow: rgba(224, 108, 83, 0.16);
+  --queue-drop-border: rgba(224, 108, 83, 0.28);
+  --queue-drop-shadow: rgba(224, 108, 83, 0.1);
+  --queue-drop-elevation-shadow: 0 14px 30px rgba(0, 0, 0, 0.28);
+  --queue-menu-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+
+/* --- BLUE BLACK THEME OVERRIDES --- */
+:root[data-theme="blue"] {
+  --queue-btn-secondary-bg: rgba(148, 202, 233, 0.08);
+  --queue-btn-secondary-color: var(--ink);
+
+  --queue-drop-bg: rgba(8, 18, 32, 0.9);
+
+  --menu-toggle-bg: rgba(148, 202, 233, 0.05);
+
+  --queue-accent-glow: rgba(56, 189, 248, 0.38);
+  --queue-accent-glow-shadow: rgba(56, 189, 248, 0.16);
+  --queue-drop-border: rgba(56, 189, 248, 0.28);
+  --queue-drop-shadow: rgba(56, 189, 248, 0.14);
+  --queue-drop-elevation-shadow: 0 14px 30px rgba(2, 8, 23, 0.34);
+  --queue-menu-shadow: 0 10px 30px rgba(2, 8, 23, 0.42);
+}
+
+
+
+.queue-meta-info,
+.history-meta-info {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+.history-meta-info {
+  display: contents;
+}
+
+.queue-requester,
+.history-requester {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.queue-requester {
+  line-height: 26px;
+}
+
+.menu-toggle svg {
+  width: 18px;
+  height: 18px;
+}

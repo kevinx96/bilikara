@@ -1,0 +1,249 @@
+/* The document owns vertical browsing; only the category strip scrolls sideways. */
+.remote-shell .request-panel[data-request-size] {
+  height: auto;
+  max-height: none;
+  grid-template-rows: none;
+  overflow: visible;
+}
+
+/* Match the 4px gap above a visible page footer; other views keep their padding. */
+.remote-shell .request-panel:is(:has(> .remote-request-view:not([hidden])
+  :is(.remote-search-mode-panel, .remote-discover-mode-panel, .remote-sources-mode-panel):not([hidden])
+  .result-pager:not([hidden])), :where([data-legacy-has~="r13"])) {
+  padding-bottom: 4px;
+}
+
+.remote-shell .request-panel :is(
+  .remote-request-view, .remote-search-mode-panel, .remote-discover-mode-panel,
+  .remote-sources-mode-panel, .remote-search-browser-view, .follow-browser,
+  .tag-browser, .category-browser, .category-browser-home, .category-browser-detail,
+  #favlist-list-view, #favlist-items-view, #sources-follow-list-view, #sources-follow-items-view
+) {
+  height: auto;
+  max-height: none;
+  grid-template-rows: none;
+  grid-auto-rows: auto;
+  align-content: start;
+  overflow: visible;
+  overscroll-behavior-y: auto;
+}
+
+.remote-shell .request-panel :is(.search-results, .tag-browser-tags, .follow-up-grid) {
+  max-height: none;
+  padding-bottom: 0;
+  overflow: visible;
+  overscroll-behavior-y: auto;
+}
+
+/* A paged category home needs the same row gap as the search/source views. */
+.remote-shell .request-panel .category-browser-home:is(:has(> .result-pager), :where([data-legacy-has~="r14"])) {
+  display: grid;
+  gap: 12px;
+}
+
+/* Reserve focus-ring space inside the shared footer gap, not in addition to it. */
+.remote-shell .request-panel .has-result-pages {
+  padding-bottom: 2px;
+}
+
+.result-page-viewport,
+.has-result-pages,
+.has-result-pages .search-result-item,
+.has-result-pages .tag-browser-tag {
+  touch-action: pan-y pinch-zoom;
+}
+.result-page-viewport {
+  --result-page-gap: 32px;
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  isolation: isolate;
+  overflow-anchor: none;
+}
+.result-page-viewport:is(:has(> .hidden), :where([data-legacy-has~="r15"])) { display: none; }
+.result-page-preview {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+.is-page-dragging { will-change: transform; user-select: none; }
+
+.remote-shell .request-panel :is(#sources-follow-count, #favlist-browse-count) {
+  display: none;
+}
+
+.result-pager {
+  --host-result-pager-block-size: 52px;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: var(--host-result-pager-block-size);
+  min-height: var(--host-result-pager-block-size);
+  padding-block: 4px;
+  /* Lists have no trailing padding: 12px grid gap - 8px leaves 4px. */
+  margin-top: -8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.result-pager[hidden] { display: none; }
+/* One 52px slot on every client: 44px controls and 4px paint room at each edge.
+   Native panel chrome stays outside the body; Remote keeps document scrolling. */
+.host-result-pager {
+  flex: 0 0 var(--host-result-pager-block-size);
+  margin: 0;
+}
+/* The category home's old trailing paint inset must not lift its framed pager.
+   Card focus/hover paint stays inside the result viewport. */
+:root:is([data-host-platform="android"], [data-host-platform="ios"]) .request-discover-view .category-browser-home {
+  padding-bottom: 0;
+}
+.result-pager-count, .result-pager-items-total {
+  min-width: 0;
+  max-width: 100%;
+  width: max-content;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+/* Equal side columns center the controls independently of item totals.
+   Exact counts remain in the accessible labels when their visual text clips. */
+.result-pager-count { grid-column: 1; justify-self: start; font-size: 12px; }
+.result-pager-items-total { grid-column: 3; justify-self: end; text-align: right; font-size: 12px; }
+.result-pager-controls {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.result-pager-position {
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  min-width: 0;
+}
+.result-pager button {
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.result-pager button:disabled { cursor: default; }
+.result-pager [data-page-action] {
+  width: 44px;
+  min-width: 44px;
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+}
+.result-pager [data-page-action] svg { width: 20px; height: 20px; }
+.result-pager [data-page-action]:disabled { opacity: .3; }
+.result-pager:focus-visible, .result-pager button:focus-visible, .result-pager input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.result-pager-editor, .result-pager-dots { grid-area: 1 / 1; }
+.result-pager-dots {
+  position: relative;
+  width: 48px;
+  min-width: 48px;
+  height: 44px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+.result-pager-dots::before {
+  content: "";
+  position: absolute;
+  inset: 10px 0;
+  border-radius: 20px;
+  background: var(--remote-segmented-control-bg);
+}
+.result-pager-dot {
+  position: absolute;
+  top: 0;
+  left: 3px;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 44px;
+}
+.result-pager-dot > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: .28;
+}
+.result-pager-dots [aria-current="page"] > span { opacity: 1; }
+.result-pager.is-interacting:not(:focus-within) .result-pager-dots { opacity: 1; }
+.result-pager.is-interacting:not(:focus-within) .result-pager-editor {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 160ms ease, visibility 0s linear 160ms;
+}
+.result-pager-editor {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--ink);
+  transition: opacity 160ms ease;
+}
+.result-pager-input {
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+  height: 44px;
+}
+.result-pager input {
+  min-width: 44px;
+  max-width: 6ch;
+  height: 32px;
+  min-height: 32px;
+  padding: 2px;
+  border: var(--input-border);
+  border-radius: 8px;
+  background: var(--input-bg);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 16px;
+  text-align: center;
+}
+.result-pager-total, .result-pager [data-page-go] {
+  min-width: 44px;
+  width: var(--page-total-width);
+  white-space: nowrap;
+}
+.result-pager [data-page-go], .result-pager-editor.is-editing .result-pager-total { display: none; }
+.result-pager-editor.is-editing [data-page-go] { display: block; color: var(--accent-deep); }
+.result-pager[aria-busy="true"] .result-pager-editor { opacity: .5; }
+.result-pager-announcement, .result-pager-exact {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* A 320px Remote has only 258px inside its panel. Keep previous/next and the
+   exact page editor; Home/End and numeric entry still reach either boundary. */
+@media (max-width: 374px) {
+  .result-pager :is([data-page-action="first"], [data-page-action="last"]) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .result-pager .result-pager-editor, .result-pager .result-pager-dots { transition: none; }
+}

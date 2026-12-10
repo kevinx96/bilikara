@@ -1,0 +1,2326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>bilikara host</title>
+  <link rel="icon" href="/pic/icon.png" />
+  <script src="/webview-compat.js"></script>
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/browse-search.css" />
+  <link rel="stylesheet" href="/search-result-media.css" />
+  <script src="/search-result-media.js" defer></script>
+  <link rel="stylesheet" href="/song-detail.css" />
+  <link rel="stylesheet" href="/remote-access.css" />
+  <link rel="stylesheet" href="/host-layout.css" />
+  <link rel="stylesheet" href="/status-indicators.css" />
+  <link rel="stylesheet" href="/result-pagination.css" />
+  <link rel="stylesheet" href="/source-removal.css" />
+  <link rel="stylesheet" href="/volume-control.css" />
+  <link rel="stylesheet" href="/request-tabs.css" />
+  <link rel="stylesheet" href="/ui-surfaces.css" />
+  <link rel="stylesheet" href="/play-stats.css" />
+  <link rel="stylesheet" href="/gatcha-dice.css" />
+  <link rel="stylesheet" href="/incoming-request.css" />
+  <link rel="stylesheet" href="/announcements.css" />
+  <link rel="stylesheet" href="/user-sync.css" />
+  <link rel="stylesheet" href="/purek-room.css" />
+  <link rel="stylesheet" href="/media-output.css" />
+  <link rel="stylesheet" href="/network-diagnostics.css" />
+  <link rel="stylesheet" href="/webview-legacy.css" />
+  <script src="/webview83.js"></script>
+</head>
+
+<body>
+  <div class="app-shell" id="app-shell" data-active-workspace="request" data-stage-mode="compact">
+    <header class="topbar" aria-label="Global toolbar" data-i18n-aria-label="shell.globalToolbar">
+      <div class="host-brand">
+        <h1 data-i18n="brand.name">bilikara</h1>
+        <a class="project-link" id="project-link" href="https://github.com/VZRXS/bilikara" target="_blank" rel="noopener noreferrer" title="VZRXS/bilikara">
+          <svg class="project-link-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2c-3.22.7-3.9-1.38-3.9-1.38-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.17.08 1.78 1.2 1.78 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.57-.29-5.27-1.28-5.27-5.72 0-1.26.45-2.3 1.2-3.1-.12-.3-.52-1.47.11-3.06 0 0 .98-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.18-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.06.75.8 1.2 1.84 1.2 3.1 0 4.45-2.7 5.43-5.28 5.72.42.36.78 1.06.78 2.15v3.02c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z" />
+          </svg>
+          <span data-i18n="brand.projectLink">VZRXS/bilikara</span>
+        </a>
+        <button type="button" class="icon-button developer-mode-trigger" id="developer-mode-trigger" aria-haspopup="dialog"
+          aria-controls="bilikara-secret-modal" aria-label="访问验证" data-i18n-aria-label="secret.title"
+          title="访问验证" data-i18n-title="secret.title" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-12-2 14" />
+          </svg>
+        </button>
+      </div>
+      <div class="window-drag-region" id="window-drag-region" data-tauri-drag-region aria-hidden="true"></div>
+      <div class="top-controls">
+        <div class="mode-control remote-mini-control" id="remote-mini-control">
+          <button type="button" class="remote-mini-trigger" id="remote-mini-trigger" aria-expanded="false" aria-label="手机点歌" data-i18n-aria-label="top.mobileRemote"
+            aria-haspopup="dialog" aria-controls="remote-mini-popover">
+            <svg class="global-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="7" y="2.5" width="10" height="19" rx="2"></rect><rect x="10.4" y="4.5" width="3.2" height="1.4" rx="0.7" fill="currentColor" stroke="none"></rect><path d="M10 19h4" stroke-width="1"></path>
+            </svg>
+            <span class="control-label" data-i18n="top.mobileRemote">手机点歌</span>
+            <span class="remote-mini-qr-wrap">
+              <img id="remote-mini-qr-image" class="remote-mini-qr-image hidden" alt="手机访问二维码缩略图"
+                data-i18n-alt="remote.miniQrAlt" />
+              <span id="remote-mini-qr-placeholder" class="remote-mini-qr-placeholder" data-i18n="remote.miniQrLoading">
+                生成中
+              </span>
+            </span>
+          </button>
+          <div class="remote-mini-popover remote-access-popover" id="remote-mini-popover" role="dialog"
+            data-i18n-aria-label="remote.openInBrowser" aria-label="手机浏览器打开">
+            <div class="remote-card remote-mini-popover-card remote-access-card">
+              <section class="remote-access-entry remote-access-entry--local">
+              <div class="internet-remote-status-summary cache-contextual-info-region remote-access-heading">
+                <strong class="internet-remote-entry-title remote-access-title" id="internet-remote-summary"
+                  data-i18n="internetRemote.localEntry">本地入口</strong>
+                <span class="cache-advanced-info internet-remote-summary-info">
+                  <button type="button" class="cache-advanced-info-button" aria-expanded="false"
+                    aria-describedby="internet-remote-mode-description" data-i18n-aria-label="common.moreInfo"
+                    aria-label="更多信息">
+                    <span class="contextual-info-glyph" aria-hidden="true">i</span>
+                  </button>
+                  <span class="cache-advanced-tooltip" id="internet-remote-mode-description" role="tooltip">
+                    <span data-i18n="internetRemote.localEntryDescription">访问设备与 Host 位于同一局域网时可直接使用本地入口。公网房间运行期间，本地 Remote 仍可同时使用。</span>
+                  </span>
+                </span>
+                <span class="remote-access-public-state">
+                  <span class="remote-access-status remote-access-public-status is-active" data-local-connection-label></span>
+                  <span class="remote-access-public-connection-indicator" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="9" cy="8" r="3"></circle><circle cx="17" cy="9" r="2.5"></circle>
+                      <path d="M3.5 19c.5-3.5 2.4-5.2 5.5-5.2s5 1.7 5.5 5.2M14 14.5c3.4-.7 5.6.8 6.5 4.5"></path>
+                    </svg>
+                    <span data-local-connection-count>0</span>
+                  </span>
+                </span>
+              </div>
+              <div id="internet-remote-local-content" class="internet-remote-share-layout internet-remote-local-content remote-access-entry-content">
+                <div class="remote-qr-wrap remote-mini-popover-qr-wrap remote-access-qr">
+                  <img id="remote-popover-qr-image" class="remote-qr-image hidden" alt="手机访问二维码"
+                    data-i18n-alt="remote.qrAlt" />
+                  <div id="remote-popover-qr-placeholder" class="remote-qr-placeholder remote-access-qr-placeholder" data-i18n="remote.qrLoading">
+                    正在生成二维码...
+                  </div>
+                </div>
+                <div class="internet-remote-share-details remote-access-details">
+                  <p class="internet-remote-share-title remote-access-copy-title" data-i18n="internetRemote.localScanTitle">扫码连接</p>
+                  <a id="remote-popover-url-link" class="internet-remote-local-link remote-access-link" aria-disabled="true" tabindex="-1"></a>
+                  <p id="remote-popover-url-hint" class="internet-remote-share-meta remote-access-meta"
+                    data-i18n="internetRemote.localSameNetwork">访问设备需与 Host 在同一网络</p>
+                  <div class="internet-remote-share-actions">
+                    <button type="button" class="toolbar-button ghost settings-tool-button" id="remote-popover-copy-link" disabled
+                      data-i18n="internetRemote.copyLink">复制链接</button>
+                    <span class="cache-contextual-info-region" id="host-network-tools" hidden>
+                      <button type="button" class="toolbar-button ghost settings-tool-button" id="host-network-refresh" data-i18n="network.refresh">刷新网络</button>
+                      <span class="cache-advanced-info">
+                        <button type="button" class="cache-advanced-info-button" aria-expanded="false" aria-describedby="host-network-help" data-i18n-aria-label="common.moreInfo"><span class="contextual-info-glyph" aria-hidden="true">i</span></button>
+                        <span class="cache-advanced-tooltip" id="host-network-help" role="tooltip" data-i18n="network.refreshHelp"></span>
+                      </span>
+                    </span>
+                    <span class="cache-contextual-info-region cache-advanced-info" id="app-remote-hint">
+                      <button type="button" class="toolbar-button ghost settings-tool-button cache-advanced-info-button"
+                        aria-expanded="false" aria-describedby="app-remote-help" data-i18n="internetRemote.appConnection">App 间连接</button>
+                      <span class="cache-advanced-tooltip" id="app-remote-help" role="tooltip">
+                        <span class="app-remote-help-content">
+                          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><use href="#android-remote-mode-icon"/></svg>
+                          <span data-i18n="internetRemote.appConnectionHelp">在安卓 App 的「播放」页顶部，点「手机点歌」旁的这个图标。扫描这里的二维码并确认后，App 会切换为 Remote 模式，连接这台 Host。安卓设备上的 Host 会停止。</span>
+                        </span>
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+              </section>
+              <div class="internet-remote-divider" aria-hidden="true"></div>
+              <section class="remote-access-entry remote-access-entry--public">
+              <div class="internet-remote-public-row cache-contextual-info-region remote-access-heading"
+                id="internet-remote-public-row">
+                <button type="button" class="internet-remote-disclosure" id="internet-remote-disclosure"
+                  aria-expanded="false" aria-controls="internet-remote-internet-content">
+                  <span class="internet-remote-entry-title remote-access-title" data-i18n="internetRemote.internetEntry">公网入口</span>
+                </button>
+                <span class="cache-advanced-info internet-remote-public-info">
+                  <button type="button" class="cache-advanced-info-button" aria-expanded="false"
+                    aria-describedby="internet-remote-public-description" data-i18n-aria-label="common.moreInfo"
+                    aria-label="更多信息">
+                    <span class="contextual-info-glyph" aria-hidden="true">i</span>
+                  </button>
+                  <span class="cache-advanced-tooltip" id="internet-remote-public-description" role="tooltip"
+                    data-i18n="internetRemote.description">
+                    不在同一网络也能使用。创建房间后，扫码并输入房间密码即可连接。
+                  </span>
+                </span>
+                <span class="remote-access-public-state">
+                  <span class="internet-remote-disclosure-meta remote-access-status remote-access-public-status"
+                    id="internet-remote-public-meta" data-i18n="internetRemote.notCreated">尚未创建房间</span>
+                  <span class="remote-access-public-connection-indicator" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="9" cy="8" r="3"></circle><circle cx="17" cy="9" r="2.5"></circle>
+                      <path d="M3.5 19c.5-3.5 2.4-5.2 5.5-5.2s5 1.7 5.5 5.2M14 14.5c3.4-.7 5.6.8 6.5 4.5"></path>
+                    </svg>
+                    <span id="internet-remote-public-connection-count">0</span>
+                  </span>
+                </span>
+                <svg class="internet-remote-disclosure-chevron" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m7 10 5 5 5-5"></path>
+                </svg>
+              </div>
+              <div id="internet-remote-internet-content" class="internet-remote-internet-content hidden">
+                <div class="internet-remote-config-row">
+                  <label class="internet-remote-field" for="internet-remote-password">
+                    <span class="internet-remote-field-label" data-i18n="internetRemote.password">房间密码</span>
+                    <span class="internet-remote-password-row">
+                      <input id="internet-remote-password" type="text" inputmode="numeric" minlength="4" maxlength="32"
+                        autocomplete="off" spellcheck="false">
+                      <button type="button" class="icon-button" id="internet-remote-regenerate"
+                        data-i18n-title="internetRemote.regenerate" data-i18n-aria-label="internetRemote.regenerate"
+                        title="随机生成新密码" aria-label="随机生成新密码">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"></path>
+                        </svg>
+                      </button>
+                    </span>
+                  </label>
+                  <div class="internet-remote-field internet-remote-duration-field">
+                    <div class="internet-remote-field-heading cache-contextual-info-region">
+                      <label class="internet-remote-field-label" for="internet-remote-duration"
+                        data-i18n="internetRemote.duration">房间有效期</label>
+                      <span class="cache-advanced-info">
+                        <button type="button" class="cache-advanced-info-button" aria-expanded="false"
+                          aria-describedby="internet-remote-duration-hint" data-i18n-aria-label="common.moreInfo"
+                          aria-label="更多信息">
+                          <span class="contextual-info-glyph" aria-hidden="true">i</span>
+                        </button>
+                        <span id="internet-remote-duration-hint" class="cache-advanced-tooltip" role="tooltip"
+                          data-i18n="internetRemote.durationHint">可设置 1–24 小时；修改后重建房间生效。</span>
+                      </span>
+                    </div>
+                    <div class="internet-remote-duration-control">
+                      <input id="internet-remote-duration" class="internet-remote-duration-input" type="number"
+                        inputmode="numeric" min="1" max="24" step="1" value="12"
+                        aria-describedby="internet-remote-duration-hint">
+                      <span class="internet-remote-duration-unit" data-i18n="internetRemote.durationUnit">小时</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="internet-remote-actions">
+                  <button type="button" class="toolbar-button hidden" id="internet-remote-stop"
+                    data-i18n="internetRemote.stop">关闭公网房间</button>
+                  <button type="button" class="next-button action-primary" id="internet-remote-restart" disabled
+                    data-i18n="internetRemote.create">创建房间</button>
+                </div>
+                <div class="internet-remote-room internet-remote-share-layout remote-access-entry-content hidden" id="internet-remote-room">
+                  <div class="remote-qr-wrap internet-remote-public-qr-wrap remote-access-qr">
+                    <img id="internet-remote-qr" class="remote-qr-image hidden" alt="公网 Remote 二维码"
+                      data-i18n-alt="internetRemote.publicQrAlt">
+                    <div id="internet-remote-qr-placeholder" class="remote-qr-placeholder remote-access-qr-placeholder"
+                      data-i18n="remote.qrLoading">正在生成二维码...</div>
+                  </div>
+                  <div class="internet-remote-share-details remote-access-details">
+                    <p class="internet-remote-share-title remote-access-copy-title" data-i18n="internetRemote.publicScanTitle">
+                      扫码后输入房间密码
+                    </p>
+                    <p class="internet-remote-current-password remote-access-password hidden" id="internet-remote-current-password">
+                      <span data-i18n="internetRemote.currentPassword">房间密码</span>
+                      <strong id="internet-remote-current-password-value"></strong>
+                    </p>
+                    <div class="internet-remote-share-actions">
+                      <button type="button" class="toolbar-button ghost settings-tool-button" id="internet-remote-copy-link"
+                        data-i18n="internetRemote.copyLink">复制链接</button>
+                    </div>
+                    <a id="internet-remote-url" class="internet-remote-link-target" href="#"
+                      tabindex="-1" aria-hidden="true"></a>
+                  </div>
+                </div>
+                <p class="internet-remote-live-region" id="internet-remote-status" role="status"
+                  aria-live="polite"></p>
+              </div>
+              </section>
+              <p class="remote-access-expand-hint" data-i18n="internetRemote.openFullMenu">
+                点击展开完整设置
+              </p>
+            </div>
+          </div>
+        </div>
+        <button type="button" id="android-remote-switch" class="toolbar-button" hidden aria-haspopup="dialog"
+          aria-controls="android-remote-dialog" data-i18n-aria-label="remoteMode.enter" aria-label="切换到 Remote">
+          <svg class="global-action-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <symbol id="android-remote-mode-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="11" height="18" rx="2"/><path d="M9 12h12m-4-4 4 4-4 4"/>
+            </symbol>
+            <use href="#android-remote-mode-icon"/>
+          </svg>
+        </button>
+        <div class="status-chip presentation-status-chip hidden" id="presentation-settings">
+          <button type="button" class="status-chip-toggle" id="presentation-settings-toggle" aria-expanded="false" aria-label="双屏显示" data-i18n-aria-label="display.outputTitle"
+            aria-controls="presentation-settings-panel">
+            <span class="status-chip-label-row">
+              <svg class="global-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 16H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"></path>
+                <rect x="8" y="9" width="14" height="12" rx="2"></rect>
+              </svg>
+              <span class="control-label" data-i18n="display.outputTitle">双屏显示</span>
+              <span class="presentation-state-dot" id="presentation-state-dot" aria-hidden="true"></span>
+            </span>
+            <div class="service-mode-summary" id="presentation-output-summary" data-i18n="display.outputOff">已关闭</div>
+            <p class="cache-chip-meta" id="presentation-output-meta" data-i18n="display.detectingDisplays">正在检测显示器</p>
+          </button>
+          <div class="cache-panel presentation-output-panel hidden" id="presentation-settings-panel" role="region"
+            aria-labelledby="presentation-settings-toggle">
+            <div class="presentation-panel-heading">
+              <div class="presentation-panel-heading-main">
+                <span class="presentation-device-icon presentation-output-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2.5" y="3.5" width="19" height="14" rx="2"></rect>
+                    <path d="M8 21h8M12 17.5V21"></path>
+                    <path d="m10 7.5 5 3-5 3z" fill="currentColor" stroke="none"></path>
+                  </svg>
+                </span>
+                <div>
+                  <div class="presentation-panel-label-row cache-contextual-info-region">
+                    <p class="cache-panel-label" data-i18n="display.outputPanelTitle">观众屏</p>
+                    <span class="cache-advanced-info">
+                      <button type="button" class="cache-advanced-info-button" aria-expanded="false"
+                        aria-describedby="presentation-output-description" data-i18n-aria-label="common.moreInfo"
+                        aria-label="更多信息">
+                        <span class="contextual-info-glyph" aria-hidden="true">i</span>
+                      </button>
+                      <span class="cache-advanced-tooltip" id="presentation-output-description" role="tooltip" popover="manual"
+                        data-i18n="display.outputPanelDescription">
+                        开启后，视频会在所选屏幕全屏播放；Host 窗口继续用于点歌和播放控制。
+                      </span>
+                    </span>
+                  </div>
+                  <p class="cache-panel-hint" id="presentation-output-status" role="status" aria-live="polite"
+                    data-i18n="display.presentationSelectDisplay">请选择观众屏</p>
+                </div>
+              </div>
+              <button type="button" class="presentation-output-switch" id="presentation-output-button" role="switch"
+                aria-checked="false" data-i18n-aria-label="display.toggleDualOutput">
+                <span class="presentation-output-switch-thumb" aria-hidden="true"></span>
+              </button>
+            </div>
+            <div class="presentation-target-section">
+              <div class="presentation-target-heading">
+                <div>
+                  <p class="cache-panel-label" data-i18n="display.targetTitle">选择观众屏</p>
+                </div>
+                <div class="presentation-target-actions">
+                  <button type="button" class="toolbar-button ghost presentation-identify-button settings-tool-button"
+                    id="presentation-identify-button" data-i18n-title="display.identifyDisplays"
+                    data-i18n-aria-label="display.identifyDisplays" title="识别屏幕" aria-label="识别屏幕" disabled>
+                    <span class="presentation-identify-glyph" aria-hidden="true"><span>1</span><span>2</span></span>
+                    <span data-i18n="display.identifyDisplays">识别屏幕</span>
+                  </button>
+                  <button type="button" class="icon-button presentation-refresh-button" id="presentation-refresh-button"
+                    data-i18n-title="display.refreshDisplays" data-i18n-aria-label="display.refreshDisplays"
+                    title="刷新显示器" aria-label="刷新显示器">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="presentation-display-list" id="presentation-display-list" aria-live="polite"></div>
+            </div>
+            <div class="presentation-host-target-section hidden" id="presentation-host-target-section">
+              <div class="presentation-target-heading">
+                <div>
+                  <div class="presentation-panel-label-row cache-contextual-info-region">
+                    <p class="cache-panel-label" data-i18n="display.hostTargetTitle">Host 目标位置</p>
+                    <span class="cache-advanced-info">
+                      <button type="button" class="cache-advanced-info-button" aria-expanded="false"
+                        aria-describedby="presentation-host-target-description" data-i18n-aria-label="common.moreInfo"
+                        aria-label="更多信息">
+                        <span class="contextual-info-glyph" aria-hidden="true">i</span>
+                      </button>
+                      <span class="cache-advanced-tooltip" id="presentation-host-target-description" role="tooltip" popover="manual"
+                        data-i18n="display.hostTargetDescription">
+                        当前 Host 所在屏幕将用于观众播放，因此需要选择另一块屏幕放置 Host 主控窗口。
+                      </span>
+                    </span>
+                  </div>
+                  <p class="presentation-host-target-summary" id="presentation-host-target-summary"></p>
+                </div>
+              </div>
+              <div class="presentation-display-list" id="presentation-host-display-list" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+        <div class="status-chip" id="cache-settings">
+          <button type="button" class="status-chip-toggle" id="cache-settings-toggle" aria-expanded="false">
+            <span class="status-chip-label-row">
+              <svg class="global-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12A9 9 0 1 1 18.36 18.36"></path>
+                <path d="m12 12 4.3-4.8"></path>
+                <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"></circle>
+                <path d="M3 16.1h12"></path>
+                <circle cx="6.7" cy="16.1" r="1.15" fill="var(--panel)" stroke="currentColor" stroke-width="1.2"></circle>
+                <path d="M3 20.2h12"></path>
+                <circle cx="11.2" cy="20.2" r="1.15" fill="var(--panel)" stroke="currentColor" stroke-width="1.2"></circle>
+              </svg>
+              <span class="control-label" data-i18n="service.title">运行设置</span>
+              <span class="service-status-wrap" id="service-status-wrap">
+                <span class="tool-status-indicator is-loading" id="service-status-indicator" aria-hidden="true"></span>
+              </span>
+            </span>
+            <div class="service-mode-summary">
+              <span id="playback-mode-summary">1080P 高清</span>
+            </div>
+            <p class="cache-chip-meta" id="cache-chip-meta" data-i18n="service.cacheUsageZero">缓存占用 0 MB</p>
+          </button>
+          <div class="cache-panel hidden" id="cache-panel">
+            <div class="cache-panel-row" id="cache-usage-row">
+              <div>
+                <p class="cache-panel-label" data-i18n="service.currentCacheUsage">当前缓存占用</p>
+                <strong class="cache-panel-value" id="cache-usage-detail"><span class="cache-usage-size">0 MB</span><span class="cache-usage-count">0 首已缓存</span></strong>
+              </div>
+              <div class="cache-panel-side">
+                <p class="cache-panel-hint cache-auto-clear-hint" data-i18n="service.autoClearHint">关闭服务后会自动清空</p>
+                <button type="button" class="toolbar-button cache-data-reset-button cache-clear-button" id="cache-clear-button" data-i18n="service.clearCache">清理缓存</button>
+                <p id="bbdown-status-row">
+                  <span>Bilibili</span>
+                  <button type="button" class="bbdown-login-badge is-unknown" id="bbdown-login-button">
+                    <span class="bbdown-login-label" data-i18n="service.notLoggedIn">未登录</span>
+                    <span class="bbdown-login-hover-label" data-i18n="service.logout">退出</span>
+                  </button>
+                </p>
+              </div>
+            </div>
+            <div class="cache-panel-row cache-panel-row-double" id="cache-capacity-row">
+              <div class="cache-double-col" data-i18n-title="service.applyImmediately" title="调整后立即生效">
+                <div class="cache-double-header">
+                  <span class="cache-panel-label" data-i18n="service.cacheCount">缓存数量</span>
+                </div>
+                <div class="cache-slider-block">
+                  <input id="cache-limit-slider" class="cache-limit-slider" type="range" min="1" max="5" step="1"
+                    value="3" />
+                  <div class="cache-limit-scale" id="cache-limit-scale">
+                    <span>1</span>
+                    <span>2</span>
+                    <span>3</span>
+                    <span>4</span>
+                    <span>5</span>
+                  </div>
+                </div>
+              </div>
+              <div class="cache-double-col" id="advance-delay-field" data-i18n-title="service.advanceDelayHint" title="切歌过渡界面的显示时长">
+                <div class="cache-double-header">
+                  <span class="cache-panel-label" data-i18n="service.advanceDelay">切歌延迟</span>
+                </div>
+                <div class="cache-slider-block">
+                  <input id="advance-delay-slider" class="cache-limit-slider" type="range" min="1" max="5" step="1"
+                    value="3" />
+                  <div class="cache-limit-scale advance-delay-scale" id="advance-delay-scale">
+                    <span>1</span>
+                    <span>2</span>
+                    <span>3</span>
+                    <span>4</span>
+                    <span>5</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="cache-panel-row cache-policy-row" id="cache-quality-row">
+              <label class="cache-quality-field" for="cache-quality-select" title="下一个下载生效" data-i18n-title="service.nextDownloadEffect">
+                <span class="cache-panel-label" data-i18n="service.defaultQuality">默认清晰度</span>
+                <span class="runtime-settings-select-shell"><select id="cache-quality-select" class="cache-quality-select"></select></span>
+              </label>
+              <label class="cache-hires-field" for="cache-hires-checkbox" title="下一个下载生效" data-i18n-title="service.nextDownloadEffect">
+                <span class="cache-panel-label" data-i18n="service.hires">优先 Hi-Res</span>
+                <input id="cache-hires-checkbox" type="checkbox" />
+                <span class="cache-hires-switch" aria-hidden="true">
+                  <span class="cache-hires-switch-thumb"></span>
+                </span>
+              </label>
+            </div>
+            <div class="cache-panel-row cache-policy-row">
+              <label class="cache-quality-field" for="default-audio-track">
+                <span class="cache-panel-label" data-i18n="service.defaultAudioTrack">新点歌曲默认音轨</span>
+                <span class="runtime-settings-select-shell"><select id="default-audio-track" class="cache-quality-select" disabled>
+                  <option value="default" data-i18n="service.audioTrackDefault">现有默认</option>
+                  <option value="prefer_off_vocal" data-i18n="service.audioTrackOff">优先伴唱</option>
+                  <option value="prefer_on_vocal" data-i18n="service.audioTrackOn">优先原唱</option>
+                </select></span>
+              </label>
+            </div>
+            <div class="cache-panel-row cache-policy-row playback-engine-row" id="playback-engine-row">
+              <label class="cache-quality-field" for="playback-engine-select" title="选择本机播放引擎" data-i18n-title="playbackEngine.hint">
+                <span class="cache-panel-label" data-i18n="playbackEngine.label">播放引擎</span>
+                <span class="runtime-settings-select-shell"><select id="playback-engine-select" class="cache-quality-select">
+                  <option value="android" hidden disabled data-i18n="playbackEngine.android">Android native (experimental)</option>
+                  <option value="ios" hidden disabled data-i18n="playbackEngine.ios">iOS native (experimental)</option>
+                  <option value="macos" hidden disabled data-i18n="playbackEngine.macos">macOS native (experimental)</option>
+                  <option value="windows" hidden disabled data-i18n="playbackEngine.windows">Windows native (experimental)</option>
+                  <option value="gstreamer" data-i18n="playbackEngine.gstreamer">GStreamer</option>
+                  <option value="legacy" data-i18n="playbackEngine.legacy">兼容模式（WebView）</option>
+                </select></span>
+              </label>
+              <p class="cache-panel-hint playback-engine-status" id="playback-engine-status" role="status" aria-live="polite"></p>
+            </div>
+            <div class="cache-panel-row cache-policy-row" id="cache-source-row">
+              <label class="cache-quality-field" for="cache-download-source-select" title="选择下载器（Downkyi需登录哔哩哔哩账号）" data-i18n-title="service.downloadSourceHint">
+                <span class="cache-panel-label" data-i18n="service.downloadSource">下载器</span>
+                <span class="runtime-settings-select-shell"><select id="cache-download-source-select" class="cache-quality-select"></select></span>
+              </label>
+              <label class="cache-hires-field" for="reset-offset-checkbox" title="更换曲目时自动重置音画延迟" data-i18n-title="service.resetOffsetHint">
+                <span class="cache-panel-label" data-i18n="service.resetOffset">自动重置音画延迟</span>
+                <input id="reset-offset-checkbox" type="checkbox" />
+                <span class="cache-hires-switch" aria-hidden="true">
+                  <span class="cache-hires-switch-thumb"></span>
+                </span>
+              </label>
+            </div>
+            <section class="host-account-settings" id="host-account-settings">
+              <div class="bbdown-login-panel hidden" id="bbdown-login-panel">
+                <div class="bbdown-login-copy">
+                  <p class="cache-panel-label" data-i18n="service.bbdownLogin">Bilibili 登录</p>
+                </div>
+                <div class="bbdown-login-qr">
+                  <button type="button" class="bbdown-login-qr-code" id="bbdown-login-refresh"
+                    data-i18n-aria-label="service.regenerateQr" data-i18n-title="service.regenerateQr"
+                    aria-label="重新生成二维码" title="重新生成二维码">
+                    <img id="bbdown-login-qr-image" class="bbdown-login-qr-image hidden" alt="Bilibili 登录二维码"
+                      data-i18n-alt="service.bbdownQrAlt" />
+                    <pre id="bbdown-login-qr-text" class="bbdown-login-qr-text hidden"></pre>
+                  </button>
+                  <div class="bbdown-login-qr-details">
+                    <div class="bbdown-login-options">
+                    <p id="bbdown-login-message" class="bbdown-login-message" data-i18n="service.qrPreparing">正在准备二维码...</p>
+                    <span id="bbdown-login-alternative" class="bbdown-login-alternative" data-i18n="service.loginAlternative" hidden>或</span>
+                    <a id="bbdown-login-link" class="bbdown-login-link" target="_blank" rel="noopener noreferrer" hidden>
+                      <span data-i18n="service.openLoginLink">打开登录页面</span>
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M10 4H4v16h16v-6" /></svg>
+                    </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <!-- LEGACY: 在线外挂模式暂时下线，保留元素 id 仅避免旧脚本引用失效。 -->
+            <div class="cache-panel-row cache-panel-mode-row hidden" aria-hidden="true">
+              <div>
+                <p class="cache-panel-label" data-i18n="service.playbackMode">播放模式</p>
+                <p class="cache-panel-hint" data-i18n="service.localPlayback">本地缓存</p>
+              </div>
+              <div class="cache-mode-control">
+                <span id="playback-mode-current">1080P 高清</span>
+                <button type="button" class="toolbar-button cache-mode-toggle" id="mode-switch">
+                  <span data-i18n="common.switch">切换</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="network-status" class="cache-contextual-info-region cache-advanced-info" hidden>
+          <button type="button" id="network-status-button" class="toolbar-button cache-advanced-info-button"
+            aria-expanded="false" aria-describedby="network-status-detail" aria-label="网络诊断" data-i18n-aria-label="network.title">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13h5l3-8 4 14 3-8 2 2h3"/></svg>
+            <span id="network-status-summary" aria-hidden="true"></span>
+          </button>
+          <span id="network-status-detail" class="cache-advanced-tooltip" role="tooltip">
+            <strong data-i18n="network.title">网络诊断</strong>
+            <span id="network-status-readings"></span>
+            <span data-i18n="network.scope">速率以 Host 为准。接收端时延和超时率来自最近的应用层请求。</span>
+            <span id="network-status-advice" data-i18n="network.advice" hidden></span>
+          </span>
+        </div>
+      </div>
+      <div class="window-controls" id="window-controls" hidden aria-label="窗口控制" data-i18n-aria-label="window.controls">
+        <button type="button" class="window-control-button" id="window-minimize" aria-label="最小化" title="最小化" data-i18n-aria-label="window.minimize" data-i18n-title="window.minimize">
+          <span class="window-caption-glyph" aria-hidden="true">&#xE921;</span>
+        </button>
+        <button type="button" class="window-control-button" id="window-maximize" aria-label="最大化" title="最大化" data-i18n-aria-label="window.maximize" data-i18n-title="window.maximize">
+          <span class="window-caption-glyph window-maximize-icon" aria-hidden="true">&#xE922;</span>
+          <span class="window-caption-glyph window-restore-icon" aria-hidden="true" hidden>&#xE923;</span>
+        </button>
+        <button type="button" class="window-control-button window-close-button" id="window-close" aria-label="关闭" title="关闭" data-i18n-aria-label="window.close" data-i18n-title="window.close">
+          <span class="window-caption-glyph" aria-hidden="true">&#xE8BB;</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="critical-banner-region" id="critical-banner-region">
+      <section class="backup-banner hidden" id="native-session-choice" aria-labelledby="native-session-choice-title" aria-live="polite" aria-hidden="true" inert>
+        <div class="backup-copy">
+          <p class="backup-title" id="native-session-choice-title" data-i18n="mobile.sessionChoiceTitle">要继续上一场吗？</p>
+          <p class="backup-text" data-i18n="mobile.sessionChoiceHint">已保留上次的用户、队列和本场歌单。关闭或倒计时结束将开启新一场，历史记录、登录和设置会保留。</p>
+          <p id="native-session-choice-error" role="alert"></p>
+        </div>
+        <div class="backup-actions">
+          <button type="button" class="banner-action" data-session-choice="continue" data-i18n="backup.continuePreviousSession">继续上一场</button>
+          <button type="button" class="banner-close" id="native-session-dismiss" data-session-choice="new" aria-label="关闭并开启新一场" data-i18n-aria-label="mobile.dismissSessionChoice">
+            <span data-session-countdown aria-hidden="true">10</span>
+            <svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+      </section>
+      <section class="backup-banner hidden" id="backup-banner" aria-live="polite" aria-hidden="true" inert>
+        <div class="backup-copy">
+          <p class="backup-title" id="backup-title" data-i18n="backup.tag">Auto Restore</p>
+          <p class="backup-text" id="backup-text" data-i18n="backup.detected">检测到上次未完成的点歌列表</p>
+        </div>
+        <div class="backup-actions">
+          <button type="button" id="backup-action-button" class="banner-action"
+            data-i18n="backup.clear">清空备份</button>
+          <button type="button" id="dismiss-backup-button" class="banner-close" aria-label="关闭"
+            data-i18n-aria-label="common.close"><svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+        </div>
+      </section>
+    </div>
+
+    <div class="shell-body">
+      <main class="layout">
+        <section class="host-content-region">
+          <div class="android-host-only android-page-tools" id="android-page-tools" hidden>
+            <header class="android-page-heading host-peer-head" id="android-page-heading" hidden></header>
+            <div id="android-queue-tabs" class="android-page-tabs" hidden>
+              <button type="button" data-android-workspace="queue" data-shared-workspace="queue"></button>
+              <button type="button" data-android-workspace="history" data-shared-workspace="history"></button>
+            </div>
+            <div id="android-request-tabs" hidden></div>
+
+          </div>
+          <section class="android-host-only android-my-page" id="android-my-page" aria-labelledby="android-my-title" hidden inert>
+            <div class="android-my-scroll" id="android-my-scroll">
+            <header class="android-my-heading host-peer-head">
+              <div class="host-peer-heading">
+                <p class="section-tag" data-i18n="mobile.meTag">My Page</p>
+                <h2 id="android-my-title" data-i18n="mobile.me">我的</h2>
+              </div>
+            </header>
+            <section class="android-my-card" id="android-account-slot" aria-labelledby="android-account-title">
+                <div class="android-my-section-heading" id="android-account-heading">
+                  <h3 id="android-account-title" data-i18n="service.bbdownLogin">Bilibili 登录</h3>
+                </div>
+            </section>
+            <section class="android-my-card" id="android-settings-slot" aria-labelledby="android-download-settings-title">
+                <h3 id="android-download-settings-title" data-i18n="mobile.downloadSettings">播放与下载</h3>
+            </section>
+            <button type="button" class="android-menu-row" id="android-open-settings">
+              <span data-i18n="shell.settings">设置</span>
+              <span aria-hidden="true">›</span>
+            </button>
+            </div>
+          </section>
+          <section class="left-column" aria-label="Stage" data-i18n-aria-label="shell.stage">
+        <section class="player-panel">
+          <div class="panel-head host-peer-head">
+            <div class="host-peer-heading">
+              <p class="section-tag" data-i18n="player.tag">Now Playing</p>
+              <h2 id="current-title">
+                <span id="current-title-text" class="current-title-text" data-i18n="player.noSong">还没有歌曲</span>
+              </h2>
+              <div data-media-output="console" hidden></div>
+            </div>
+            <div class="stage-actions">
+              <div class="fullscreen-action-control" id="player-fullscreen-control">
+                <button type="button" id="android-fullscreen-remote-button" class="toolbar-button android-fullscreen-remote-button"
+                  aria-expanded="false" aria-controls="player-fullscreen-remote-popover"
+                  aria-label="手机点歌" data-i18n-aria-label="remote.openInBrowser">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <rect x="7" y="2.5" width="10" height="19" rx="2"></rect><rect x="10.4" y="4.5" width="3.2" height="1.4" rx="0.7" fill="currentColor" stroke="none"></rect><path d="M10 19h4" stroke-width="1"></path>
+                  </svg>
+                </button>
+                <button type="button" id="player-fullscreen-button" class="toolbar-button" aria-pressed="false"
+                  disabled>
+                  <svg class="fullscreen-enter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 10l6-6M15 4h5v5M10 14l-6 6M4 15v5h5"></path>
+                  </svg>
+                  <span class="player-fullscreen-label" id="player-fullscreen-label">全屏显示</span>
+                  <span class="fullscreen-action-icons" aria-hidden="true">
+                    <svg class="fullscreen-phone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="7" y="2.5" width="10" height="19" rx="2"></rect>
+                      <rect x="10.4" y="4.5" width="3.2" height="1.4" rx="0.7" fill="currentColor" stroke="none"></rect><path d="M10 19h4" stroke-width="1"></path>
+                    </svg>
+                    <span class="fullscreen-action-divider"></span>
+                    <svg class="fullscreen-exit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 4l-6 6M14 5v5h5M4 20l6-6M5 14h5v5"></path>
+                    </svg>
+                    <span class="fullscreen-exit-hover-label" data-i18n="player.fullscreenExit">退出全屏</span>
+                  </span>
+                </button>
+                <div class="fullscreen-remote-popover remote-access-popover" id="player-fullscreen-remote-popover" role="region"
+                  aria-label="手机浏览器打开" data-i18n-aria-label="remote.openInBrowser">
+                  <div class="remote-card remote-mini-popover-card fullscreen-remote-popover-card remote-access-card">
+                    <section class="fullscreen-remote-entry remote-access-entry remote-access-entry--local" id="player-fullscreen-local-entry">
+                      <div class="remote-access-heading">
+                        <strong class="internet-remote-entry-title remote-access-title"
+                          data-i18n="internetRemote.localEntry">本地入口</strong>
+                        <span class="remote-access-public-state">
+                          <span class="remote-access-status remote-access-public-status is-active" data-local-connection-label></span>
+                          <span class="remote-access-public-connection-indicator" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                              <circle cx="9" cy="8" r="3"></circle><circle cx="17" cy="9" r="2.5"></circle>
+                              <path d="M3.5 19c.5-3.5 2.4-5.2 5.5-5.2s5 1.7 5.5 5.2M14 14.5c3.4-.7 5.6.8 6.5 4.5"></path>
+                            </svg>
+                            <span data-local-connection-count>0</span>
+                          </span>
+                        </span>
+                      </div>
+                      <div class="internet-remote-share-layout remote-access-entry-content">
+                        <div class="remote-qr-wrap remote-mini-popover-qr-wrap remote-access-qr">
+                          <img id="player-fullscreen-remote-qr-image" class="remote-qr-image hidden"
+                            alt="手机访问二维码" data-i18n-alt="remote.qrAlt" />
+                          <div id="player-fullscreen-remote-qr-placeholder" class="remote-qr-placeholder remote-access-qr-placeholder"
+                            data-i18n="remote.qrLoading">正在生成二维码...</div>
+                        </div>
+                        <div class="internet-remote-share-details remote-access-details">
+                          <p class="internet-remote-share-title remote-access-copy-title"
+                            data-i18n="internetRemote.localScanTitle">扫码连接</p>
+                          <a id="player-fullscreen-remote-url" class="internet-remote-local-link remote-access-link"
+                            aria-disabled="true" tabindex="-1" target="_blank" rel="noreferrer"></a>
+                          <p id="player-fullscreen-remote-url-hint" class="internet-remote-share-meta remote-access-meta">
+                            访问设备需与 Host 在同一网络
+                          </p>
+                        </div>
+                      </div>
+                    </section>
+                    <div class="internet-remote-divider" aria-hidden="true"></div>
+                    <section class="fullscreen-remote-entry remote-access-entry remote-access-entry--public" id="player-fullscreen-public-entry">
+                      <div class="fullscreen-remote-public-summary remote-access-heading">
+                        <strong class="internet-remote-entry-title remote-access-title"
+                          data-i18n="internetRemote.internetEntry">公网入口</strong>
+                        <span class="remote-access-public-state">
+                          <span class="internet-remote-disclosure-meta remote-access-status remote-access-public-status"
+                            id="player-fullscreen-public-meta" data-i18n="internetRemote.notCreated">尚未创建房间</span>
+                          <span class="remote-access-public-connection-indicator" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                              stroke-linecap="round" stroke-linejoin="round">
+                              <circle cx="9" cy="8" r="3"></circle><circle cx="17" cy="9" r="2.5"></circle>
+                              <path d="M3.5 19c.5-3.5 2.4-5.2 5.5-5.2s5 1.7 5.5 5.2M14 14.5c3.4-.7 5.6.8 6.5 4.5"></path>
+                            </svg>
+                            <span id="player-fullscreen-public-connection-count">0</span>
+                          </span>
+                        </span>
+                      </div>
+                      <div class="internet-remote-share-layout remote-access-entry-content hidden" id="player-fullscreen-public-room">
+                        <div class="remote-qr-wrap internet-remote-public-qr-wrap remote-access-qr">
+                          <img id="player-fullscreen-public-qr-image" class="remote-qr-image hidden"
+                            alt="公网 Remote 二维码" data-i18n-alt="internetRemote.publicQrAlt" />
+                          <div id="player-fullscreen-public-qr-placeholder" class="remote-qr-placeholder remote-access-qr-placeholder"
+                            data-i18n="remote.qrLoading">正在生成二维码...</div>
+                        </div>
+                        <div class="internet-remote-share-details remote-access-details">
+                          <p class="internet-remote-share-title remote-access-copy-title"
+                            data-i18n="internetRemote.publicScanTitle">扫码后输入房间密码</p>
+                          <p class="internet-remote-current-password remote-access-password">
+                            <span data-i18n="internetRemote.currentPassword">房间密码</span>
+                            <strong id="player-fullscreen-public-password"></strong>
+                          </p>
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-frame" id="player-frame">
+            <div class="empty-state">
+              <p data-i18n="player.empty">把 Bilibili 或 YouTube 视频链接加入点歌列表后，这里会开始播放。</p>
+            </div>
+            <div class="presentation-host-announcement" id="presentation-host-announcement" hidden
+              aria-hidden="true"></div>
+          </div>
+          <div class="fullscreen-request-toast hidden" id="fullscreen-request-toast" aria-live="polite"></div>
+          <div class="presentation-feedback hidden" id="presentation-feedback" role="status" aria-live="polite"></div>
+          <div class="audio-variant-anchor" id="audio-variant-anchor" hidden>
+            <div class="audio-variant-bar hidden" id="audio-variant-bar"></div>
+            <button type="button" class="audio-variant-toggle hidden" id="audio-variant-toggle"
+              data-action="toggle-audio-variants" aria-expanded="false" aria-controls="audio-variant-popover"
+              data-i18n-aria-label="player.expandParts">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+            </button>
+          </div>
+          <p class="cache-panel-hint" id="audio-variant-cast-status" role="status" hidden></p>
+          <div class="audio-variant-popover" id="audio-variant-popover" hidden></div>
+          <div class="audio-variant-backdrop" id="audio-variant-backdrop" hidden inert aria-hidden="true"></div>
+          <section class="presentation-host-controls" id="presentation-host-controls" hidden
+            aria-label="双屏播放控制" data-i18n-aria-label="controller.controls">
+            <div class="presentation-host-transport-row">
+              <div class="presentation-host-primary-controls">
+                <button type="button" class="presentation-host-seek-button" id="presentation-host-back"
+                  data-presentation-host-action="seek-relative" data-delta="-15"
+                  aria-label="后退 15 秒" title="后退 15 秒"
+                  data-i18n-aria-label="controller.backFifteen" data-i18n-title="controller.backFifteen">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M7.25 7.25h-3.5v-3.5M4.05 7.1A8.25 8.25 0 1 1 3.75 12"
+                      transform="translate(0 2)" fill="none" stroke="currentColor" stroke-linecap="round"
+                      stroke-linejoin="round" stroke-width="1.8" />
+                    <text x="12" y="12" dominant-baseline="central" text-anchor="middle">15</text>
+                  </svg>
+                </button>
+                <button type="button" class="presentation-host-play is-playing" id="presentation-host-play"
+                  data-presentation-host-action="toggle" aria-label="暂停" title="暂停" aria-pressed="true">
+                  <svg class="hidden" viewBox="0 0 24 24" aria-hidden="true" data-presentation-host-icon="play">
+                    <path d="M8.5 6.8v10.4L17.5 12z" fill="currentColor" />
+                  </svg>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" data-presentation-host-icon="pause">
+                    <rect x="7.5" y="6.5" width="3.5" height="11" rx="1" fill="currentColor" />
+                    <rect x="13" y="6.5" width="3.5" height="11" rx="1" fill="currentColor" />
+                  </svg>
+                  <span hidden data-presentation-host-play-label data-i18n="controller.pause">暂停</span>
+                </button>
+                <button type="button" class="presentation-host-seek-button" id="presentation-host-forward"
+                  data-presentation-host-action="seek-relative" data-delta="15"
+                  aria-label="前进 15 秒" title="前进 15 秒"
+                  data-i18n-aria-label="controller.forwardFifteen" data-i18n-title="controller.forwardFifteen">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M16.75 7.25h3.5v-3.5M19.95 7.1A8.25 8.25 0 1 0 20.25 12"
+                      transform="translate(0 2)" fill="none" stroke="currentColor" stroke-linecap="round"
+                      stroke-linejoin="round" stroke-width="1.8" />
+                    <text x="12" y="12" dominant-baseline="central" text-anchor="middle">15</text>
+                  </svg>
+                </button>
+              </div>
+              <div class="presentation-host-progress-wrap">
+                <input type="range" id="presentation-host-progress" class="presentation-host-progress"
+                  min="0" max="1" step="0.01" value="0" aria-label="播放进度"
+                  data-i18n-aria-label="controller.seek" />
+                <div class="presentation-host-progress-times" aria-hidden="true">
+                  <span id="presentation-host-current-time">0:00</span>
+                  <span id="presentation-host-duration">—</span>
+                </div>
+              </div>
+              <button type="button" class="presentation-host-next" id="presentation-host-next"
+                data-presentation-host-action="next" aria-label="切歌" title="切歌"
+                data-i18n-aria-label="player.nextSong" data-i18n-title="player.nextSong">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6.5 6.8v10.4l8.4-5.2z" fill="currentColor" />
+                  <path d="M17.5 6.8v10.4" fill="none" stroke="currentColor" stroke-linecap="round"
+                    stroke-width="2" />
+                </svg>
+              </button>
+            </div>
+          </section>
+          <button type="button" id="stage-controls-toggle" class="stage-controls-toggle"
+            aria-expanded="false" aria-controls="stage-control-tray" aria-label="播放控制" title="播放控制"
+            data-i18n-aria-label="player.controls" data-i18n-title="player.controls">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z" fill="currentColor"></path>
+            </svg>
+            <span data-i18n="player.controls">播放控制</span>
+          </button>
+          <div class="stage-control-backdrop" id="stage-control-backdrop" hidden inert aria-hidden="true"></div>
+          <div class="stage-control-tray" id="stage-control-tray" role="dialog" aria-modal="true"
+            aria-labelledby="stage-control-tray-title" hidden inert aria-hidden="true">
+            <div class="stage-control-tray-head">
+              <strong id="stage-control-tray-title" data-i18n="player.controls">播放控制</strong>
+              <button type="button" id="stage-controls-close" class="banner-close" aria-label="关闭"
+                data-i18n-aria-label="common.close"><svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+            </div>
+            <div class="stage-extended-controls" id="stage-extended-controls">
+          <section class="av-sync-panel" id="av-sync-panel">
+            <div class="av-sync-copy">
+              <div class="cache-advanced-label-row cache-contextual-info-region playback-contextual-info-region">
+                <p class="section-tag" data-i18n="player.avSyncTag">音画延迟</p>
+                <span class="cache-advanced-info">
+                  <button type="button" class="playback-contextual-info-button cache-advanced-info-button"
+                    aria-expanded="false" aria-describedby="host-av-sync-info"
+                    data-i18n-aria-label="common.moreInfo" aria-label="更多说明"><span
+                      class="contextual-info-glyph" aria-hidden="true">i</span></button>
+                  <span class="cache-advanced-tooltip" id="host-av-sync-info" role="tooltip">
+                    <span data-network-dsp-default data-i18n="player.avSyncHint">正数表示画面提前，负数表示画面延后。</span>
+                    <span id="host-av-sync-network-dsp" data-i18n="mediaOutput.dspUnavailable" hidden></span>
+                  </span>
+                </span>
+                <span data-media-output-latency hidden></span>
+              </div>
+            </div>
+            <div class="av-sync-controls">
+              <button type="button" class="toolbar-button ghost av-sync-step-button" data-step="-200">-200</button>
+              <button type="button" class="toolbar-button ghost av-sync-step-button" data-step="-50">-50</button>
+              <label class="av-sync-input-wrap" for="av-offset-input">
+                <input id="av-offset-input" type="number" min="-5000" max="5000" step="10" value="0" />
+                <span data-i18n="player.ms">ms</span>
+              </label>
+              <button type="button" class="toolbar-button ghost av-sync-step-button" data-step="50">+50</button>
+              <button type="button" class="toolbar-button ghost av-sync-step-button" data-step="200">+200</button>
+              <button type="button" class="toolbar-button ghost av-sync-reset-button" id="av-offset-reset-button"
+                data-reset-av-offset disabled data-i18n="common.resetShort">复位</button>
+              <button type="button" class="toolbar-button ghost av-sync-lock-button" id="av-delay-lock-button"
+                data-av-delay-lock disabled data-i18n-aria-label="player.lockAvDelay" aria-label="锁定为全局音画延迟">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-av-lock-icon="unlocked">
+                      <rect x="5.5" y="10" width="13" height="10" rx="2"></rect>
+                      <path d="M15.5 10V6.5a3.5 3.5 0 0 1 7 0V7.5"></path>
+                    </svg>
+                    <svg class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-av-lock-icon="locked">
+                      <rect x="5.5" y="10" width="13" height="10" rx="2"></rect>
+                      <path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10"></path>
+                    </svg>
+                  </button>
+            </div>
+          </section>
+          <section class="volume-panel" id="volume-panel">
+            <div class="volume-copy">
+              <div class="cache-advanced-label-row cache-contextual-info-region playback-contextual-info-region">
+                <p class="section-tag" data-i18n="player.volumeTag">播放音量</p>
+                <span class="cache-advanced-info">
+                  <button type="button" class="playback-contextual-info-button cache-advanced-info-button"
+                    aria-expanded="false" aria-describedby="host-volume-info"
+                    data-i18n-aria-label="common.moreInfo" aria-label="更多说明"><span
+                      class="contextual-info-glyph" aria-hidden="true">i</span></button>
+                  <span class="cache-advanced-tooltip" id="host-volume-info" role="tooltip">
+                    <span data-volume-default-help data-i18n="player.volumeBoostHelp">100% 后再次右滑，可放大至 500%。
+切歌恢复 100% 上限。</span><span id="host-volume-network-help" data-volume-network-help
+                      data-i18n="mediaOutput.volumeUnavailable" hidden></span>
+                  </span>
+                </span>
+              </div>
+            </div>
+            <div class="volume-controls">
+              <button type="button" class="toolbar-button ghost volume-mute-button" id="volume-mute-button"
+                aria-label="静音" title="静音" data-i18n-aria-label="player.mute" data-i18n-title="player.mute">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-volume-icon="unmuted">
+                      <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"></path>
+                      <path d="M15 9a4 4 0 0 1 0 6M17.5 6.5a7.5 7.5 0 0 1 0 11"></path>
+                    </svg>
+                    <svg class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-volume-icon="muted">
+                      <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"></path>
+                      <path d="m16 9 5 6m0-6-5 6"></path>
+                    </svg>
+                  </button>
+              <input id="volume-slider" class="volume-slider" type="range" min="0" max="100" step="1" value="100" />
+              <button type="button" class="volume-value" id="volume-value">100%</button>
+            </div>
+          </section>
+          <section class="av-sync-panel" id="key-shift-panel">
+            <div class="av-sync-copy">
+              <div class="cache-advanced-label-row cache-contextual-info-region playback-contextual-info-region">
+                <p class="section-tag" data-i18n="player.keyShiftTag">音调调整</p>
+                <span class="cache-advanced-info">
+                  <button type="button" class="playback-contextual-info-button cache-advanced-info-button"
+                    aria-expanded="false" aria-describedby="host-key-shift-info"
+                    data-i18n-aria-label="common.moreInfo" aria-label="更多说明"><span
+                      class="contextual-info-glyph" aria-hidden="true">i</span></button>
+                  <span class="cache-advanced-tooltip" id="host-key-shift-info" role="tooltip">
+                    <span data-network-dsp-default data-i18n="player.keyShiftHint">调整当前播放歌曲的音调，切歌时会自动复位。</span>
+                    <span id="host-key-shift-network-dsp" data-i18n="mediaOutput.dspUnavailable" hidden></span>
+                  </span>
+                </span>
+              </div>
+            </div>
+            <div class="av-sync-controls">
+              <button type="button" class="toolbar-button ghost av-sync-step-button"
+                id="key-shift-dec-button">-1</button>
+              <label class="av-sync-input-wrap" for="key-shift-input">
+                <input id="key-shift-input" type="number" min="-6" max="6" step="1" value="0" />
+                <span data-i18n="player.keyUnit">key</span>
+              </label>
+              <button type="button" class="toolbar-button ghost av-sync-step-button"
+                id="key-shift-inc-button">+1</button>
+              <button type="button" class="toolbar-button ghost av-sync-reset-button" id="key-shift-reset-button"
+                style="flex: 0 0 52px; padding-inline: 8px;" disabled data-i18n="common.resetShort">复位</button>
+            </div>
+            <small id="pitch-status" role="status" hidden></small>
+          </section>
+            </div>
+          </div>
+        </section>
+
+          </section>
+          <div class="host-workspace-backdrop" id="host-workspace-backdrop" hidden aria-hidden="true"></div>
+          <section class="host-workspace-region" id="host-workspace-region" role="region"
+            aria-labelledby="work-rail-request" data-active-workspace="request">
+
+        <section class="settings-workspace host-workspace-fragment" id="host-workspace-settings" role="tabpanel"
+          aria-labelledby="work-rail-settings" data-host-workspace-panel="settings" hidden inert>
+          <header class="settings-workspace-head host-peer-head">
+            <button type="button" class="android-host-only android-settings-back secondary" id="android-settings-back" hidden>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg><span data-i18n="common.back">返回</span>
+            </button>
+            <div class="host-peer-heading">
+              <p class="section-tag" data-i18n="settings.workspaceTag">Settings</p>
+              <h2 id="workspace-settings-heading" data-host-workspace-heading tabindex="-1"
+                data-i18n="settings.title">设置</h2>
+            </div>
+          </header>
+
+          <div class="settings-workspace-body">
+
+            <section class="settings-section" aria-labelledby="settings-appearance-title">
+              <div class="settings-section-heading">
+                <h3 id="settings-appearance-title" data-i18n="settings.appearance">外观</h3>
+              </div>
+              <div class="settings-section-card">
+                <div class="cache-panel-row settings-control-row">
+                  <div>
+                    <p class="cache-panel-label" data-i18n="top.language">语言</p>
+                  </div>
+                  <div class="mode-switch language-switch" id="language-switch">
+                    <button class="mode-button" data-language="en">EN</button>
+                    <button class="mode-button" data-language="ja">JA</button>
+                    <button class="mode-button active" data-language="zh">ZH</button>
+                  </div>
+                </div>
+                <div class="cache-panel-row settings-control-row">
+                  <div>
+                    <p class="cache-panel-label" data-i18n="top.theme">切换主题</p>
+                  </div>
+                  <div class="mode-switch theme-switch" id="theme-switch">
+                    <button class="mode-button active" data-theme="light" data-i18n-aria-label="display.themeLight" aria-label="奶茶暖橘">
+                      <span class="theme-preview-pill light-preview"></span>
+                    </button>
+                    <button class="mode-button" data-theme="dark" data-i18n-aria-label="display.themeDark" aria-label="暗黑可可">
+                      <span class="theme-preview-pill dark-preview"></span>
+                    </button>
+                    <button class="mode-button" data-theme="blue" data-i18n-aria-label="display.themeBlue" aria-label="蓝黑霓虹">
+                      <span class="theme-preview-pill blue-preview"></span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="settings-section" id="pool-contributor-settings" hidden aria-labelledby="pool-contributor-title">
+              <div class="settings-section-heading"><h3 id="pool-contributor-title"><label for="pool-contributor-key" data-i18n="poolContributor.title">曲库贡献密钥</label></h3></div>
+              <form class="settings-section-card settings-form-card" id="pool-contributor-form">
+                <div class="settings-field-actions">
+                  <input id="pool-contributor-key" class="host-text-input" type="password" maxlength="512" autocomplete="new-password" spellcheck="false" autocapitalize="none" aria-describedby="pool-contributor-status">
+                  <div class="settings-action-group">
+                    <button class="toolbar-button action-primary settings-field-button" type="submit" id="pool-contributor-save" disabled>
+                      <span data-i18n="poolContributor.save">保存密钥</span><span class="settings-busy-label" data-i18n="remoteIdentity.saving">保存中</span>
+                    </button>
+                    <button class="toolbar-button action-outline settings-field-button" type="button" id="pool-contributor-clear" disabled>
+                      <span data-i18n="poolContributor.clear">清除密钥</span><span class="settings-busy-label" data-i18n="remoteIdentity.saving">保存中</span>
+                    </button>
+                  </div>
+                </div>
+                <p class="settings-supporting-text" role="status" id="pool-contributor-status"></p>
+              </form>
+            </section>
+            <section class="settings-section" id="user-sync-settings" aria-labelledby="user-sync-heading">
+              <div class="settings-section-heading"><h3 id="user-sync-heading" data-i18n="userSync.title">账号同步</h3></div>
+              <div class="settings-section-card settings-form-card">
+                <p class="settings-supporting-text" id="user-sync-status" role="status" data-i18n="userSync.unconfigured">未配置</p>
+                <p class="settings-supporting-text" id="user-sync-privacy" data-i18n="userSync.privacy"></p>
+                <div class="user-sync-tools" id="user-sync-actions" hidden>
+                  <button type="button" id="user-sync-toggle" hidden><span class="toolbar-button settings-tool-button cache-retry-current-button"></span></button>
+                  <button type="button" id="user-sync-restore" hidden><span class="toolbar-button settings-tool-button cache-retry-current-button" data-i18n="userSync.restore">从云端恢复</span></button>
+                  <button type="button" id="user-sync-manage" hidden><span class="toolbar-button settings-tool-button cache-retry-current-button" data-i18n="userSync.manage">管理账号记录</span></button>
+                </div>
+                <p class="settings-supporting-text is-error" id="user-sync-message" role="status"></p>
+              </div>
+            </section>
+            <section class="settings-section" aria-labelledby="settings-maintenance-title">
+              <div class="settings-section-heading">
+                <h3 id="settings-maintenance-title" data-i18n="service.advancedSettings">高级与系统维护</h3>
+              </div>
+              <div class="settings-section-card cache-advanced-inline-view" id="cache-advanced-inline-view">
+                <div class="cache-panel-row cache-panel-update-row" id="app-update-row">
+                  <div class="cache-app-update-copy">
+                    <div class="cache-app-update-heading">
+                      <p class="cache-panel-label" data-i18n="service.appUpdate">应用更新</p>
+                      <span class="app-update-version-badge hidden" id="update-version-badge"></span>
+                    </div>
+                    <p class="cache-panel-hint app-update-status" id="app-update-status" role="status"
+                      aria-live="polite"></p>
+                  </div>
+                  <label class="cache-preview-field cache-update-upper-field" for="update-preview-checkbox"
+                    title="同时检查预览版 Release" data-i18n-title="service.previewTitle">
+                    <span data-i18n="service.previewRelease">预览版</span>
+                    <input id="update-preview-checkbox" type="checkbox" />
+                    <span class="cache-preview-switch" aria-hidden="true">
+                      <span class="cache-preview-switch-thumb"></span>
+                    </span>
+                  </label>
+                  <div class="cache-update-control">
+                    <div class="cache-update-preferences">
+                      <label class="cache-preview-field" for="update-automatic-checkbox"
+                        title="启动时自动检查更新" data-i18n-title="service.autoCheckUpdatesTitle">
+                        <span data-i18n="service.autoCheckUpdates">自动检查更新</span>
+                        <input id="update-automatic-checkbox" type="checkbox" checked />
+                        <span class="cache-preview-switch" aria-hidden="true">
+                          <span class="cache-preview-switch-thumb"></span>
+                        </span>
+                      </label>
+                    </div>
+                    <div class="cache-panel-actions cache-update-actions">
+                      <button type="button" class="toolbar-button hidden settings-tool-button cache-retry-current-button" id="announcements-button" data-i18n="announcements.title">更新公告</button>
+                    <button type="button" class="toolbar-button cache-update-button action-primary" id="update-check-button"
+                      title="检查 bilikara 新版本" data-i18n-title="service.checkUpdateTitle">
+                      <span data-i18n="service.checkUpdate">检查更新</span>
+                    </button>
+                    <button type="button" id="update-cancel-button" class="toolbar-button settings-tool-button" data-i18n="common.cancel" hidden>取消</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="cache-panel-row cache-panel-danger-row">
+                  <div>
+                    <div class="cache-advanced-label-row cache-contextual-info-region">
+                      <p class="cache-panel-label" data-i18n="service.playbackRepair">播放异常处理</p>
+                      <span class="cache-advanced-info">
+                        <button type="button" class="cache-advanced-info-button" aria-expanded="false"
+                          aria-describedby="cache-advanced-repair-info" data-i18n-aria-label="common.moreInfo"
+                          aria-label="更多说明"><span class="contextual-info-glyph" aria-hidden="true">i</span></button>
+                        <span class="cache-advanced-tooltip" id="cache-advanced-repair-info" role="tooltip"
+                          data-i18n="service.playbackRepairHint">本地播放出错时重新缓存或重置播放器</span>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="cache-panel-actions">
+                    <button type="button" class="toolbar-button cache-retry-current-button"
+                      id="current-cache-retry-button" title="重新缓存当前歌曲" data-i18n-title="service.retryCurrentTitle"
+                      disabled>
+                      <span data-i18n="service.retryCache">重新缓存</span>
+                    </button>
+                    <button type="button" class="toolbar-button cache-retry-current-button" id="player-reset-button"
+                      title="重置播放器状态" data-i18n-title="service.resetPlayerTitle">
+                      <span data-i18n="common.reset">重置</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="cache-panel-row hidden" id="application-restart-row" aria-hidden="true">
+                  <div>
+                    <div class="cache-advanced-label-row cache-contextual-info-region">
+                      <p class="cache-panel-label" data-i18n="service.restartApplication">重启应用</p>
+                      <span class="cache-advanced-info">
+                        <button type="button" class="cache-advanced-info-button" aria-expanded="false"
+                          aria-describedby="cache-advanced-restart-info" data-i18n-aria-label="common.moreInfo"
+                          aria-label="更多说明"><span class="contextual-info-glyph" aria-hidden="true">i</span></button>
+                        <span class="cache-advanced-tooltip" id="cache-advanced-restart-info" role="tooltip"
+                          data-i18n="service.restartApplicationHint">关闭并重新打开桌面应用</span>
+                      </span>
+                    </div>
+                  </div>
+                  <button type="button" class="toolbar-button cache-retry-current-button"
+                    id="application-restart-button" disabled>
+                    <span data-i18n="service.restartApplicationAction">重启应用</span>
+                  </button>
+                </div>
+                <div class="cache-panel-row cache-panel-danger-row">
+                  <div>
+                    <div class="cache-advanced-label-row cache-contextual-info-region">
+                      <p class="cache-panel-label" data-i18n="service.dataCleanup">数据清理</p>
+                      <span class="cache-advanced-info">
+                        <button type="button" class="cache-advanced-info-button" aria-expanded="false"
+                          aria-describedby="cache-advanced-cleanup-info" data-i18n-aria-label="common.moreInfo"
+                          aria-label="更多说明"><span class="contextual-info-glyph" aria-hidden="true">i</span></button>
+                        <span class="cache-advanced-tooltip" id="cache-advanced-cleanup-info" role="tooltip"
+                          data-i18n="service.dataCleanupScope">清空当前点歌列表、用户、历史记录和缓存；保留已唱归档与来源数据</span>
+                      </span>
+                    </div>
+                  </div>
+                  <button type="button" class="toolbar-button cache-data-reset-button action-destructive" id="data-reset-button"
+                    title="清空 data" data-i18n-title="service.clearDataTitle">
+                    <span data-i18n="common.clear">清空</span>
+                  </button>
+                </div>
+                <div class="cache-panel-row diagnostic-panel-row">
+                  <div>
+                    <div class="cache-advanced-label-row cache-contextual-info-region">
+                      <p class="cache-panel-label" data-i18n="service.diagnostics">诊断信息</p>
+                      <span class="cache-advanced-info">
+                        <button type="button" class="cache-advanced-info-button" aria-expanded="false"
+                          aria-describedby="cache-advanced-diagnostics-info" data-i18n-aria-label="common.moreInfo"
+                          aria-label="更多说明"><span class="contextual-info-glyph" aria-hidden="true">i</span></button>
+                        <span class="cache-advanced-tooltip" id="cache-advanced-diagnostics-info" role="tooltip"
+                          data-i18n="service.diagnosticsHint">不含个人信息</span>
+                      </span>
+                    </div>
+                  </div>
+                  <div class="cache-panel-actions diagnostic-panel-actions">
+                    <button type="button" class="toolbar-button cache-retry-current-button settings-tool-button" id="webview-diagnostics-button" hidden>
+                      <span data-i18n="service.webviewDiagnostics">WebView 兼容性自检</span>
+                    </button>
+                    <button type="button" class="toolbar-button cache-retry-current-button settings-tool-button" id="diagnostic-copy-button">
+                      <span data-i18n="service.copyDiagnosticsMarkdown">复制 .md</span>
+                    </button>
+                    <button type="button" class="toolbar-button cache-retry-current-button settings-tool-button" id="diagnostic-text-button" hidden>
+                      <span data-i18n="service.shareDiagnosticsText">分享为 .txt</span>
+                    </button>
+                    <button type="button" class="toolbar-button cache-retry-current-button settings-tool-button" id="diagnostic-package-button">
+                      <span data-i18n="service.downloadDiagnostics">生成诊断包</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="cache-panel-row cache-panel-subrow" id="network-diagnostics-row" hidden>
+                  <label class="cache-preview-field" for="network-diagnostics-toggle">
+                    <span data-i18n="network.title">网络诊断</span>
+                    <input type="checkbox" id="network-diagnostics-toggle">
+                    <span class="cache-preview-switch" aria-hidden="true"><span class="cache-preview-switch-thumb"></span></span>
+                  </label>
+                </div>
+                <div class="cache-panel-row cache-panel-subrow" id="performance-diagnostics-row" hidden>
+                  <label class="cache-preview-field" for="performance-freeze">
+                    <span data-i18n="service.freezeStage">冻结舞台布局（对照）</span>
+                    <input type="checkbox" id="performance-freeze">
+                    <span class="cache-preview-switch" aria-hidden="true"><span class="cache-preview-switch-thumb"></span></span>
+                  </label>
+                  <div class="cache-panel-actions">
+                    <button type="button" class="toolbar-button cache-retry-current-button settings-tool-button"
+                      id="performance-record-button" aria-pressed="false" data-i18n="service.startPerformance">开始性能记录</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <section class="settings-section" id="ear-monitor-host-settings" aria-labelledby="ear-monitor-host-title" hidden>
+              <div class="settings-section-heading">
+                <h3 id="ear-monitor-host-title" data-i18n="earMonitor.hostTitle">局域网耳返</h3>
+              </div>
+              <div class="settings-section-card">
+                <div class="cache-panel-row ear-monitor-host-row">
+                  <label class="cache-preview-field ear-monitor-host-field" for="ear-monitor-host-toggle">
+                    <span class="ear-monitor-host-label" data-i18n="earMonitor.hostAllow">允许局域网耳返</span>
+                    <span class="ear-monitor-host-control">
+                      <span class="ear-monitor-host-state" id="ear-monitor-host-state" aria-live="polite"></span>
+                      <input id="ear-monitor-host-toggle" type="checkbox" role="switch" aria-checked="true" checked />
+                      <span class="cache-preview-switch" aria-hidden="true">
+                        <span class="cache-preview-switch-thumb"></span>
+                      </span>
+                    </span>
+                  </label>
+                </div>
+              </div>
+            </section>
+            <section class="settings-section settings-section-card purek-settings" id="purek-settings" aria-labelledby="purek-title" hidden>
+              <div class="settings-section-heading purek-heading cache-contextual-info-region">
+                <h3 id="purek-title" data-i18n="purek.title">投屏设备</h3>
+                <span class="cache-advanced-info">
+                  <button type="button" class="cache-advanced-info-button" aria-expanded="false" aria-describedby="purek-info" data-i18n-aria-label="common.moreInfo" aria-label="更多说明"><span class="contextual-info-glyph" aria-hidden="true">i</span></button>
+                  <span class="cache-advanced-tooltip" id="purek-info" role="tooltip" data-i18n="purek.help">实验性功能。纯 K 使用房间投屏二维码并在微信中完成官方授权；普通 DLNA 使用局域网设备描述地址，无需纯 K 授权。</span>
+                </span>
+                <span class="experimental-label" data-i18n="purek.experimental">实验性</span>
+                <span id="ktv-host-room-status" role="status"></span>
+                <span class="purek-scan-tool">
+                  <button type="button" class="toolbar-button settings-tool-button cache-retry-current-button" id="purek-open" data-i18n="ktv.requestScan" aria-haspopup="dialog" aria-controls="purek-modal">请求 Remote 扫码</button>
+                </span>
+              </div>
+              <div id="cast-wifi-settings" class="cache-contextual-info-region" hidden>
+                <label class="cache-preview-field" for="cast-wifi-toggle">
+                  <span id="cast-wifi-label"></span>
+                  <input type="checkbox" role="switch" id="cast-wifi-toggle" aria-describedby="cast-wifi-help">
+                  <span class="cache-preview-switch" aria-hidden="true"><span class="cache-preview-switch-thumb"></span></span>
+                </label>
+                <span class="cache-advanced-info">
+                  <button type="button" class="cache-advanced-info-button" aria-expanded="false" aria-describedby="cast-wifi-help" data-i18n-aria-label="common.moreInfo"><span class="contextual-info-glyph" aria-hidden="true">i</span></button>
+                  <span class="cache-advanced-tooltip" id="cast-wifi-help" role="tooltip"></span>
+                </span>
+              </div>
+              <button type="button" class="toolbar-button settings-tool-button" id="cast-location-settings" data-i18n="network.openLocationSettings" hidden></button>
+              <div data-media-output="settings" hidden></div>
+              <div class="purek-output" id="purek-output" hidden>
+                <span id="purek-output-name"></span>
+                <button type="button" class="toolbar-button settings-tool-button" id="purek-output-manage" data-i18n="purek.manage">管理设备</button>
+              </div>
+            </section>
+              <div class="cache-panel-footer">
+                <span class="cache-panel-version" id="cache-panel-version">bilikara</span>
+              </div>
+          </div>
+        </section>
+
+        <section class="request-workspace host-workspace-fragment" id="host-workspace-request" role="tabpanel"
+          aria-labelledby="work-rail-request" data-host-workspace-panel="request">
+          <header class="request-workspace-head host-peer-head">
+            <div class="host-peer-heading">
+              <p class="section-tag" data-i18n="request.workspaceTag">Request</p>
+              <h2 id="workspace-request-heading" data-host-workspace-heading tabindex="-1"
+                data-i18n="request.workspaceTitle">点歌</h2>
+            </div>
+            <div class="request-workspace-navigation">
+            <nav class="request-subview-tabs" role="tablist" aria-label="点歌视图"
+              data-i18n-aria-label="request.viewSelector">
+              <button type="button" role="tab" data-request-view="quick" aria-controls="request-quick-panel"
+                aria-selected="true" tabindex="0" data-i18n="request.quickTab">快速点歌</button>
+              <button type="button" role="tab" data-request-view="search" aria-controls="request-search-panel"
+                aria-selected="false" tabindex="-1" data-i18n="request.searchTab">搜索</button>
+              <button type="button" role="tab" data-request-view="discover" aria-controls="request-discover-panel"
+                aria-selected="false" tabindex="-1" data-i18n="request.discoverTab">发现</button>
+              <button type="button" role="tab" data-request-view="sources" aria-controls="request-sources-panel"
+                aria-selected="false" tabindex="-1" data-i18n="request.sourcesTab">来源</button>
+              <button type="button" role="tab" class="android-host-only" id="android-request-random"
+                data-android-workspace="random" aria-controls="gatcha-panel" aria-selected="false"
+                tabindex="-1" data-shared-workspace="random"></button>
+            </nav>
+            <div class="request-workspace-actions developer-only">
+              <button type="button" id="request-workspace-expand" class="toolbar-button"
+                aria-haspopup="dialog" aria-controls="request-workspace-modal"
+                aria-label="放大" title="放大" data-i18n-aria-label="request.expand" data-i18n-title="request.expand">
+                <svg class="fullscreen-enter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M14 10l6-6M15 4h5v5M10 14l-6 6M4 15v5h5"></path>
+                </svg>
+              </button>
+              <button type="button" id="request-workspace-collapse" class="banner-close" hidden
+                aria-label="关闭" data-i18n-aria-label="common.close"><svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+            </div>
+            </div>
+          </header>
+
+          <p class="request-session-user-notice" id="request-session-user-notice" role="status"
+            data-i18n="session.empty" hidden>先添加本场用户，服务端和客户端才能开始点歌。</p>
+
+          <div class="request-workspace-body">
+            <section class="request-subview request-quick-view" id="request-quick-panel" role="tabpanel"
+              data-request-panel="quick" aria-labelledby="workspace-request-heading">
+              <div class="request-subview-copy">
+                <p class="section-tag" data-i18n="request.quickTag">Quick Request</p>
+                <h3 data-i18n="request.quickTitle">快速点歌</h3>
+              </div>
+              <button type="button" class="toolbar-button" hidden id="user-sync-pick" data-i18n="userSync.past">选择以前用过的名称</button>
+              <p id="user-sync-pick-capacity" role="status" data-i18n="userSync.capacity" hidden></p>
+              <form id="add-form" class="add-form compact-form">
+                <select id="requester-select" name="requester_name"></select>
+                <button type="button" id="requester-empty-button" class="secondary requester-empty-button" hidden
+                  data-i18n="session.openUsers" aria-hidden="true" inert>先添加本场用户</button>
+                <input id="url-input" name="url" type="text" placeholder="Bilibili 链接 / BV / av / YouTube 链接"
+                  data-i18n-placeholder="request.urlPlaceholder" autocomplete="off" />
+                <button type="submit" data-i18n="request.submit">点歌</button>
+                <button type="button" id="queue-next-button" class="secondary"
+                  data-i18n="request.next">顶歌</button>
+                <p class="help-text message-surface message-inline" id="form-message" role="status" aria-live="polite"></p>
+              </form>
+              <div class="native-alpha-notice">
+                <span data-mobile-build-label data-i18n="mobile.androidLabel">Android</span>
+                <span data-i18n="mobile.betaNotice">请保持应用在前台播放。</span>
+              </div>
+            </section>
+
+            <section class="request-subview request-search-view" id="request-search-panel" role="tabpanel"
+              data-request-panel="search" aria-labelledby="workspace-request-heading" hidden inert>
+              <header class="request-mode-head">
+                <button type="button" class="request-mode-back" data-request-back>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
+                  <span data-i18n="common.back">返回</span>
+                </button>
+                <div class="request-mode-tabs" role="tablist" aria-label="搜索范围"
+                  data-i18n-aria-label="search.modeSelector">
+                  <button type="button" role="tab" data-search-mode="shared"
+                    aria-controls="request-search-shared" aria-selected="true" tabindex="0"
+                    data-i18n="search.sharedCatalog">共享曲库</button>
+                  <button type="button" role="tab" data-search-mode="local"
+                    aria-controls="request-search-local" aria-selected="false" tabindex="-1"
+                    data-i18n="search.localLibrary">本地曲库</button>
+                </div>
+              </header>
+
+              <section class="request-mode-panel" id="request-search-shared" role="tabpanel"
+                data-search-panel="shared">
+                <form id="shared-search-form" class="search-inputs request-query-form">
+                  <div class="input-group">
+                    <input type="text" id="shared-search-query" placeholder="在 bilikara 共享数据库中搜索"
+                      data-i18n-placeholder="search.sharedPlaceholder" autocomplete="off">
+                  </div>
+                  <button type="submit" id="shared-search-button" class="next-button"
+                    data-i18n="search.submit">搜索</button>
+                </form>
+                <p class="search-message message-surface" id="shared-search-message" role="status" aria-live="polite"></p>
+                <div id="shared-search-results" class="search-results request-scroll-region hidden" tabindex="0"
+                  aria-label="共享曲库搜索结果" data-i18n-aria-label="search.sharedResultsLabel"></div>
+                <div class="host-search-summary" data-search-summary="shared" hidden></div>
+              </section>
+
+              <section class="request-mode-panel" id="request-search-local" role="tabpanel"
+                data-search-panel="local" hidden inert>
+                <form id="search-form" class="search-inputs request-query-form">
+                  <div class="input-group">
+                    <input type="text" id="search-query" placeholder="在已配置来源的缓存元数据中搜索"
+                      data-i18n-placeholder="search.localPlaceholder" autocomplete="off">
+                  </div>
+                  <button type="submit" id="search-button" class="next-button"
+                    data-i18n="search.submit">搜索</button>
+                </form>
+                <p class="search-message message-surface" id="search-message" role="status" aria-live="polite"></p>
+                <div id="search-results" class="search-results request-scroll-region hidden" tabindex="0"
+                  aria-label="本地曲库搜索结果" data-i18n-aria-label="search.localResultsLabel"></div>
+                <div class="host-search-summary" data-search-summary="local" hidden></div>
+              </section>
+            </section>
+
+            <section class="request-subview request-discover-view" id="request-discover-panel" role="tabpanel"
+              data-request-panel="discover" aria-labelledby="workspace-request-heading" hidden inert>
+              <header class="request-mode-head">
+                <button type="button" class="request-mode-back" data-request-back>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
+                  <span data-i18n="common.back">返回</span>
+                </button>
+                <div class="request-mode-tabs" role="tablist" aria-label="发现方式"
+                  data-i18n-aria-label="discover.modeSelector">
+                  <button type="button" role="tab" data-discover-mode="categories"
+                    aria-controls="request-discover-categories" aria-selected="true" tabindex="0"
+                    data-i18n="discover.categories">类别</button>
+                  <button type="button" role="tab" data-discover-mode="name"
+                    aria-controls="request-discover-name" aria-selected="false" tabindex="-1"
+                    data-i18n="discover.name">名称</button>
+                  <button type="button" role="tab" data-discover-mode="artist"
+                    aria-controls="request-discover-artist" aria-selected="false" tabindex="-1"
+                    data-i18n="discover.artist">歌手</button>
+                </div>
+                <details class="catalog-advanced developer-only" id="catalog-advanced-menu">
+                  <summary data-i18n="discover.advanced">高级曲库工具</summary>
+                  <div class="catalog-advanced-actions">
+                    <button type="button" data-catalog-tool="review"
+                      data-i18n="search.reviewPending">待审核稿件</button>
+                    <button type="button" data-catalog-tool="blacklist"
+                      data-i18n="search.blacklistBrowse">黑名单视频一览</button>
+                    <button type="button" data-catalog-tool="maintenance"
+                      data-i18n="maintenance.browse">维护任务</button>
+                  </div>
+                </details>
+              </header>
+              <section class="request-mode-panel request-scroll-region" id="request-discover-categories"
+                role="tabpanel" data-discover-panel="categories" tabindex="0"
+                aria-label="类别浏览" data-i18n-aria-label="discover.categoriesResultsLabel"></section>
+              <section class="request-mode-panel request-scroll-region" id="request-discover-name"
+                role="tabpanel" data-discover-panel="name" tabindex="0" hidden inert
+                aria-label="名称浏览" data-i18n-aria-label="discover.nameResultsLabel"></section>
+              <section class="request-mode-panel request-scroll-region" id="request-discover-artist"
+                role="tabpanel" data-discover-panel="artist" tabindex="0" hidden inert
+                aria-label="歌手浏览" data-i18n-aria-label="discover.artistResultsLabel"></section>
+              <section class="request-mode-panel request-scroll-region catalog-advanced-view" id="catalog-advanced-view"
+                tabindex="0" hidden inert aria-label="高级曲库工具">
+                <button type="button" class="toolbar-button ghost catalog-advanced-back"
+                  id="catalog-advanced-back" data-i18n="common.back">返回</button>
+                <div id="catalog-advanced-content"></div>
+              </section>
+            </section>
+
+            <section class="request-subview request-sources-view" id="request-sources-panel" role="tabpanel"
+              data-request-panel="sources" aria-labelledby="workspace-request-heading" hidden inert>
+              <header class="request-mode-head">
+                <button type="button" class="request-mode-back" data-request-back>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>
+                  <span data-i18n="common.back">返回</span>
+                </button>
+                <div class="request-mode-tabs" role="tablist" aria-label="来源类型"
+                  data-i18n-aria-label="sources.modeSelector">
+                  <button type="button" role="tab" data-sources-mode="uids"
+                    aria-controls="request-sources-uids" aria-selected="true" tabindex="0"
+                    data-i18n="sources.ownerList">UP 主列表</button>
+                  <button type="button" role="tab" data-sources-mode="favorites"
+                    aria-controls="request-sources-favorites" aria-selected="false" tabindex="-1"
+                    data-i18n="sources.favorites">收藏夹</button>
+                </div>
+              </header>
+
+              <section class="request-mode-panel source-mode-panel" id="request-sources-uids" role="tabpanel"
+                data-sources-panel="uids">
+                <div class="source-action-row">
+                  <form id="modal-follow-uid-form" class="follow-search-form modal-uid-form source-uid-form">
+                    <input type="text" id="modal-follow-uid-input" placeholder="UID 或 UP 主空间链接"
+                      data-i18n-placeholder="gatcha.uidPlaceholder" autocomplete="off">
+                    <button type="submit" id="modal-add-follow-uid-button" class="next-button"
+                      data-i18n="sources.addUid">添加 UID</button>
+                    <button type="button" id="refresh-gatcha-cache-button" class="toolbar-button source-refresh-button"
+                      data-i18n="gatcha.refresh">手动更新</button>
+                  </form>
+                </div>
+                <p class="gatcha-message source-action-message" id="gatcha-uid-message" role="status"></p>
+                <div class="source-browse-scroll request-scroll-region" id="request-sources-followed-scroll"
+                  tabindex="0" aria-label="UP 主列表" data-i18n-aria-label="sources.ownerListResultsLabel">
+                  <div class="follow-browser" id="follow-browser">
+                    <div id="follow-up-list-view" class="follow-up-list-view">
+                      <div id="follow-up-grid" class="follow-up-grid" role="list"></div>
+                    </div>
+                    <div id="follow-up-items-view" class="follow-up-items-view hidden">
+                      <div class="follow-browser-head">
+                        <button type="button" id="follow-browse-back" class="toolbar-button ghost"
+                          data-i18n="common.back">返回</button>
+                        <img id="follow-browse-avatar" class="follow-browser-avatar hidden" alt="" loading="lazy"
+                          referrerpolicy="no-referrer">
+                        <div class="follow-browser-title-block">
+                          <h3 id="follow-browse-title" data-i18n="follow.ownerItemsTitle">UP 主稿件</h3>
+                          <p id="follow-browse-count" class="follow-browser-count"
+                            data-i18n="follow.zeroCount">0 首</p>
+                        </div>
+                      </div>
+                      <form id="follow-search-form" class="follow-search-form">
+                        <input type="text" id="follow-search-query" placeholder="在这个 UP 的缓存稿件里搜索"
+                          data-i18n-placeholder="search.followPlaceholder" autocomplete="off">
+                        <button type="submit" id="follow-search-button" class="next-button"
+                          data-i18n="search.submit">搜索</button>
+                      </form>
+                      <div id="follow-song-results" class="search-results"></div>
+                    </div>
+                    <p class="gatcha-message" id="follow-browse-message" role="status"></p>
+                  </div>
+                </div>
+              </section>
+
+              <section class="request-mode-panel source-mode-panel" id="request-sources-favorites" role="tabpanel"
+                data-sources-panel="favorites" hidden inert>
+                <div class="source-action-row">
+                  <form id="modal-favlist-pull-form" class="follow-search-form modal-uid-form source-uid-form">
+                    <input type="text" id="modal-favlist-uid-input" placeholder="UID 或 UP 主空间链接"
+                      data-i18n-placeholder="gatcha.uidPlaceholder" autocomplete="off">
+                    <button type="submit" id="modal-pull-favlist-button" class="next-button"
+                      data-i18n="sources.fetchCollections">获取收藏夹</button>
+                  </form>
+                </div>
+                <div class="source-browse-scroll request-scroll-region" id="request-sources-favorites-scroll"
+                  tabindex="0" aria-label="收藏夹来源" data-i18n-aria-label="sources.favoritesResultsLabel">
+                  <div id="favlist-browser-view" class="favlist-browser">
+                    <div id="favlist-list-view" class="follow-up-list-view">
+                      <div id="favlist-grid" class="follow-up-grid favlist-grid" role="list"></div>
+                    </div>
+                    <div id="favlist-items-view" class="follow-up-items-view hidden">
+                      <div class="follow-browser-head">
+                        <button type="button" id="favlist-browse-back" class="toolbar-button ghost"
+                          data-i18n="common.back">返回</button>
+                        <img id="favlist-browse-avatar" class="follow-browser-avatar hidden" alt="" loading="lazy"
+                          referrerpolicy="no-referrer">
+                        <div class="follow-browser-title-block">
+                          <h3 id="favlist-browse-title" data-i18n="favlist.browseItemsTitle">收藏夹稿件</h3>
+                          <p id="favlist-browse-count" class="follow-browser-count"
+                            data-i18n="follow.zeroCount">0 首</p>
+                        </div>
+                      </div>
+                      <form id="favlist-search-form" class="follow-search-form">
+                        <input type="text" id="favlist-search-query" placeholder="在这个收藏夹的缓存稿件里搜索"
+                          data-i18n-placeholder="favlist.searchPlaceholder" autocomplete="off">
+                        <button type="submit" id="favlist-search-button" class="next-button"
+                          data-i18n="search.submit">搜索</button>
+                      </form>
+                      <div id="favlist-song-results" class="search-results"></div>
+                    </div>
+                    <p class="gatcha-message" id="favlist-browse-message" role="status"></p>
+                  </div>
+                </div>
+              </section>
+            </section>
+          </div>
+        </section>
+
+        <section class="request-panel session-users-panel host-workspace-fragment" id="session-users-panel"
+          role="tabpanel" aria-labelledby="work-rail-users" data-host-workspace-panel="users" hidden inert>
+          <div class="request-head host-peer-head">
+            <div class="host-peer-heading">
+              <p class="section-tag" data-i18n="session.tag">Current Session Users</p>
+              <h2 id="workspace-users-heading" data-host-workspace-heading tabindex="-1"
+                data-i18n="session.title">本场用户</h2>
+            </div>
+
+          </div>
+
+          <button type="button" class="toolbar-button" hidden id="user-sync-roster" data-i18n="userSync.past">选择以前用过的名称</button>
+          <p id="user-sync-roster-capacity" role="status" data-i18n="userSync.capacity" hidden></p>
+          <form id="session-user-form" class="session-user-form">
+            <input id="session-user-input" name="session_user" type="text" placeholder="输入用户名"
+              data-i18n-placeholder="session.namePlaceholder" autocomplete="off" />
+            <button type="submit" data-i18n="session.addUser">添加用户</button>
+          </form>
+          <div class="session-user-stage" id="session-user-stage">
+            <div id="session-user-list" class="session-user-list"></div>
+          </div>
+        </section>
+
+        <div class="bottom-grid">
+          <section class="remote-panel legacy-remote-panel hidden" aria-hidden="true" inert>
+            <div class="request-head remote-head">
+              <div>
+                <p class="section-tag" data-i18n="remote.tag">Mobile Request Entry</p>
+                <h2 data-i18n="remote.entryTitle">手机点歌入口</h2>
+              </div>
+              <button type="button" id="copy-remote-url-button" disabled class="toolbar-button settings-tool-button" data-i18n="remote.copyLink">
+                复制链接
+              </button>
+            </div>
+            <div class="remote-card">
+              <div class="remote-qr-wrap">
+                <img id="remote-qr-image" class="remote-qr-image hidden" alt="手机访问二维码" data-i18n-alt="remote.qrAlt" />
+                <div id="remote-qr-placeholder" class="remote-qr-placeholder" data-i18n="remote.qrLoading">
+                  正在生成二维码...
+                </div>
+              </div>
+              <div class="remote-copy">
+                <p class="remote-copy-label" data-i18n="remote.openInBrowser">手机浏览器打开</p>
+                <a id="remote-url-link" class="remote-url-link" aria-disabled="true" tabindex="-1" target="_blank" rel="noreferrer">
+                  /remote
+                </a>
+                <p id="remote-url-hint" class="remote-url-hint">
+                  访问设备需与 Host 在同一网络。
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section class="gatcha-panel host-workspace-fragment" id="gatcha-panel"
+            role="tabpanel" aria-labelledby="work-rail-random" data-host-workspace-panel="random" hidden inert>
+            <div class="request-head gatcha-head host-peer-head">
+              <div class="host-peer-heading">
+                <p class="section-tag" id="gatcha-tag" data-i18n="gatcha.tag">Gatcha</p>
+                <h2 id="gatcha-title" data-host-workspace-heading tabindex="-1"
+                  data-i18n="gatcha.title">试试运气</h2>
+              </div>
+              <div class="gatcha-head-actions">
+                <button type="button" id="gatcha-pool-config-toggle"
+                  class="toolbar-button ghost gatcha-pool-config-toggle" data-i18n="gatcha.poolConfig">
+                  自定义卡池
+                </button>
+              </div>
+            </div>
+
+            <div id="gatcha-stage" class="gatcha-stage" tabindex="0"
+              aria-label="随机点歌内容；局部滚动区域" data-i18n-aria-label="gatcha.scrollLabel">
+              <div class="gatcha-stage-inner">
+                <div id="gatcha-main-view" class="gatcha-main-view">
+                  <div id="gatcha-dice" class="gatcha-dice" aria-hidden="true">
+                    <span class="gatcha-dice-fallback">🎲</span>
+                  </div>
+                  <section id="gatcha-init-view" class="gatcha-state-view" data-gatcha-view="idle">
+                    <p class="gatcha-desc" data-i18n="gatcha.description">从所选范围随机抽取一首歌曲</p>
+                  </section>
+
+                  <section id="gatcha-drawing-view" class="gatcha-state-view" data-gatcha-view="drawing"
+                    hidden inert aria-hidden="true">
+                    <p class="gatcha-desc" data-i18n="gatcha.description">从所选范围随机抽取一首歌曲</p>
+                  </section>
+
+                  <section id="gatcha-result-view" class="gatcha-state-view" data-gatcha-view="candidate"
+                    hidden inert aria-hidden="true">
+                    <div class="gatcha-result-copy">
+                      <p class="gatcha-label" data-i18n="gatcha.resultLabel">运气不错，抽到了：</p>
+                      <h3 id="gatcha-candidate-title" data-i18n="gatcha.titleLoading">歌曲标题加载中...</h3>
+                      <div id="gatcha-candidate-card" class="search-card-surface" hidden></div>
+                    </div>
+                  </section>
+
+                  <section id="gatcha-error-view" class="gatcha-state-view" data-gatcha-view="error"
+                    hidden inert aria-hidden="true">
+                    <p class="gatcha-desc" data-i18n="gatcha.drawFailed">获取幸运歌曲失败</p>
+                  </section>
+
+                  <div class="gatcha-prerequisite-notices" id="gatcha-prerequisite-notices" hidden>
+                    <p class="request-session-user-notice" id="gatcha-login-notice" role="status"
+                      data-i18n="gatcha.loginRequired" hidden>请登录 Bilibili 账号</p>
+                    <p class="request-session-user-notice" id="gatcha-session-user-notice" role="status"
+                      data-i18n="session.empty" hidden>先添加本场用户，服务端和客户端才能开始点歌。</p>
+                  </div>
+                  <p class="gatcha-message message-surface" id="gatcha-message" role="status" aria-live="polite"></p>
+                  <div class="gatcha-actions">
+                    <button type="button" id="gatcha-button" class="next-button gatcha-main-btn"
+                      data-i18n="gatcha.draw">试试运气</button>
+                    <button type="button" id="gatcha-confirm-button" class="next-button" hidden
+                      data-i18n="gatcha.confirm">确定点歌</button>
+                    <button type="button" id="gatcha-retry-button" class="toolbar-button" hidden
+                      data-i18n="gatcha.retry">重新再来</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+      <aside class="queue-card list-card host-workspace-fragment" id="host-workspace-queue" role="tabpanel"
+        aria-labelledby="work-rail-queue" data-host-workspace-panel="queue" hidden inert>
+        <div class="queue-card-head">
+          <div class="queue-card-heading host-peer-heading">
+            <p class="section-tag" id="list-tag" data-i18n="list.tag">Request List</p>
+            <h2 id="workspace-queue-heading" data-host-workspace-heading tabindex="-1"><span id="list-title"
+                data-i18n="list.title">点歌列表</span> <span class="queue-count" id="queue-count">(0首)</span></h2>
+          </div>
+          <div class="queue-toolbar">
+            <div class="queue-subview-actions">
+              <button type="button" id="resort-playlist-button" class="toolbar-button ghost"
+                aria-label="重新排序" data-i18n-aria-label="request.resort" data-i18n="request.resort">重新排序</button>
+              <button type="button" id="clear-playlist-button" class="toolbar-button ghost"
+                aria-label="清空" data-i18n-aria-label="common.clear" data-i18n="common.clear">清空</button>
+            </div>
+          </div>
+        </div>
+        <div class="list-stage" id="list-stage">
+          <section class="queue-current hidden" id="queue-current">
+              <div class="queue-current-side">
+                <div class="cache-advanced-info queue-current-drag-info">
+                <button type="button" class="queue-current-progress-badge queue-current-drag-handle cache-advanced-info-button" id="queue-current-progress-badge"
+                  disabled aria-expanded="false" aria-describedby="queue-defer-help"
+                  aria-label="拖回待播队列（实验）" data-i18n-aria-label="queue.deferCurrent">
+                  <svg class="badge-loader circular" viewBox="25 25 50 50">
+                    <circle class="path-fancy" cx="50" cy="50" r="20" fill="none" stroke-width="1.5"
+                      stroke-miterlimit="10" pathLength="100" />
+                  </svg>
+                  <span class="queue-current-icon-wrap" id="queue-current-icon-wrap">
+                    <svg class="playing-icon icon-play" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                    <svg class="playing-icon icon-download" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 17V3m0 14l-4-4m4 4l4-4M4 21h16" />
+                    </svg>
+                    <svg class="playing-icon icon-error" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                      stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 6L6 18M6 6l12 12" />
+                    </svg>
+                  </span>
+                </button>
+                <span class="cache-advanced-tooltip" id="queue-defer-help" role="tooltip" data-i18n="queue.deferHint">实验功能：将此徽标拖到待播队列的位置，立即播放下一首；当前歌曲保留在该位置，之后从头播放。</span>
+                </div>
+                <button type="button" class="cache-retry-button queue-current-retry hidden" id="queue-current-retry"
+                  title="重新下载缓存" aria-label="重新下载缓存" data-i18n-title="cache.retryDownload"
+                  data-i18n-aria-label="cache.retryDownload">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor"
+                      stroke-linecap="round" stroke-linejoin="round" stroke-width="2" />
+                  </svg>
+                </button>
+                <p class="queue-current-tag" id="queue-current-tag" data-i18n="status.playing">播放中</p>
+              </div>
+              <div class="queue-current-main">
+                <h3 class="queue-current-title" id="queue-current-title" data-i18n="player.noSong">还没有歌曲</h3>
+                <div class="queue-current-meta">
+                  <p class="queue-current-requester hidden" id="queue-current-requester"></p>
+                  <div class="queue-current-actions">
+                    <button type="button" class="toolbar-button settings-tool-button queue-current-rating" id="open-rating-button" disabled
+                      data-i18n="rating.rate">评分</button>
+                    <button type="button" class="next-button settings-tool-button queue-current-next" id="next-button"
+                      data-i18n="player.nextSong">切歌</button>
+                  </div>
+                </div>
+                <p class="queue-current-cache-detail hidden" id="queue-current-cache-detail"></p>
+              </div>
+          </section>
+          <div id="playlist" class="playlist" tabindex="0" aria-label="排队歌曲"
+            data-i18n-aria-label="list.scrollLabel"></div>
+        </div>
+      </aside>
+
+      <aside class="history-card list-card host-workspace-fragment" id="host-workspace-history" role="tabpanel"
+        aria-labelledby="work-rail-history" data-host-workspace-panel="history" hidden inert>
+        <div class="queue-card-head">
+          <div class="queue-card-heading host-peer-heading">
+            <p class="section-tag" data-i18n="history.tag">History</p>
+            <h2 id="workspace-history-heading" data-host-workspace-heading tabindex="-1">
+              <span data-i18n="history.title">历史记录</span>
+              <span class="queue-count" id="history-count">(0首)</span>
+            </h2>
+          </div>
+          <div class="queue-toolbar">
+            <div class="queue-subview-actions">
+              <button type="button" id="history-stats-button" class="toolbar-button ghost" aria-controls="play-stats" aria-haspopup="dialog" aria-expanded="false"><span data-i18n="stats.entry">统计</span></button>
+              <button type="button" id="history-export-button" class="toolbar-button ghost" title="导出歌单"
+                aria-label="导出歌单" data-i18n-aria-label="history.exportTitle" data-i18n-title="history.exportTitle"><span class="page-action-full-label" data-i18n="history.export">导出</span><span class="page-action-short-label" data-i18n="history.exportShort">导出</span></button>
+              <button type="button" id="clear-history-button" class="toolbar-button ghost hidden"
+                aria-label="清空" data-i18n-aria-label="common.clear" data-i18n="common.clear">清空</button>
+            </div>
+          </div>
+        </div>
+        <div class="list-stage">
+          <div id="history-list" class="history-list" tabindex="0" aria-label="历史歌曲"
+            data-i18n-aria-label="history.scrollLabel"></div>
+        </div>
+      </aside>
+      </section>
+        </section>
+
+      <nav class="work-rail" id="work-rail" role="tablist" aria-orientation="vertical"
+        aria-label="Host workspaces" data-i18n-aria-label="shell.workspaces">
+        <button type="button" class="work-rail-button" id="work-rail-queue" role="tab"
+          data-host-workspace="queue" data-compact-page="queue" aria-controls="host-workspace-queue" aria-selected="false" tabindex="-1">
+          <svg class="work-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="work-rail-icon-outline" transform="translate(1.5 0)"><path d="M6 5h12M6 12h12M6 19h12"></path><circle cx="3" cy="5" r=".7" fill="currentColor"></circle><circle cx="3" cy="12" r=".7" fill="currentColor"></circle><circle cx="3" cy="19" r=".7" fill="currentColor"></circle></g><g class="work-rail-icon-fill" transform="translate(1.5 0)"><path d="M6 5h13.5"></path><path d="M6 12h9M6 19h12"></path><circle cx="3" cy="5" r=".7" fill="currentColor"></circle><circle cx="3" cy="12" r=".7" fill="currentColor"></circle><circle cx="3" cy="19" r=".7" fill="currentColor"></circle></g></svg>
+          <span class="work-rail-label" data-i18n="shell.queue">Queue</span>
+        </button>
+        <button type="button" class="work-rail-button" id="work-rail-history" role="tab"
+          data-host-workspace="history" data-compact-page="queue" aria-controls="host-workspace-history" aria-selected="false" tabindex="-1">
+          <svg class="work-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="work-rail-icon-outline"><path d="M4 5v5h5"></path><path d="M5.5 16.5A8 8 0 1 0 5 8"></path><path d="M12 7.5V12l3.9 2.25"></path></g><g class="work-rail-icon-fill"><g transform="rotate(-30 12 12)"><path d="M4 5v5h5"></path><path d="M5.5 16.5A8 8 0 1 0 5 8"></path></g><path d="M12 7.5V12l3.9 2.25"></path></g></svg>
+          <span class="work-rail-label" data-i18n="shell.history">History</span>
+        </button>
+        <button type="button" class="work-rail-button" id="work-rail-request" role="tab"
+          data-host-workspace="request" data-compact-page="request" aria-controls="host-workspace-request" aria-selected="true" tabindex="0">
+          <svg class="work-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="work-rail-icon-outline"><circle cx="10.5" cy="10.5" r="7"></circle><path d="m15.5 15.5 5.5 5.5M10.5 7.5v6M7.5 10.5h6"></path></g><g class="work-rail-icon-fill" fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M18.3 10.5a7.8 7.8 0 1 0 -15.6 0a7.8 7.8 0 1 0 15.6 0z M9.5 6.8h2v2.7h2.7v2h-2.7v2.7h-2v-2.7H6.8v-2h2.7z"></path><path d="m16.1 16.1 4.9 4.9" fill="none" stroke="currentColor" stroke-width="3"></path></g></svg>
+          <span class="work-rail-label" data-i18n="shell.request">Request</span>
+        </button>
+        <button type="button" class="work-rail-button" id="work-rail-random" role="tab"
+          data-host-workspace="random" data-compact-page="request" aria-controls="gatcha-panel" aria-selected="false" tabindex="-1">
+          <svg class="work-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="work-rail-icon-outline"><rect x="3.5" y="3.5" width="17" height="17" rx="4"></rect><circle cx="8" cy="8" r="1" fill="currentColor" stroke="none"></circle><circle cx="16" cy="8" r="1" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"></circle><circle cx="8" cy="16" r="1" fill="currentColor" stroke="none"></circle><circle cx="16" cy="16" r="1" fill="currentColor" stroke="none"></circle></g><g class="work-rail-icon-fill" fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M7.5 3.5h9a4 4 0 0 1 4 4v9a4 4 0 0 1-4 4h-9a4 4 0 0 1-4-4v-9a4 4 0 0 1 4-4z M9.15 8a1.15 1.15 0 1 0 -2.3 0a1.15 1.15 0 1 0 2.3 0z M17.15 8a1.15 1.15 0 1 0 -2.3 0a1.15 1.15 0 1 0 2.3 0z M13.15 12a1.15 1.15 0 1 0 -2.3 0a1.15 1.15 0 1 0 2.3 0z M9.15 16a1.15 1.15 0 1 0 -2.3 0a1.15 1.15 0 1 0 2.3 0z M17.15 16a1.15 1.15 0 1 0 -2.3 0a1.15 1.15 0 1 0 2.3 0z"></path></g></svg>
+          <span class="work-rail-label" data-i18n="shell.random">试试运气</span>
+        </button>
+        <button type="button" class="work-rail-button" id="work-rail-users" role="tab"
+          data-host-workspace="users" data-compact-page="users" aria-controls="session-users-panel" aria-selected="false" tabindex="-1">
+          <svg class="work-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <defs>
+              <mask id="work-rail-users-separation" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+                <rect width="24" height="24" fill="white" stroke="none"></rect>
+                <!-- Keep the heads complete; only overlapping bodies need the 1.8px gap. -->
+                <path d="M3.5 20v-1c.5-3.5 2.4-5.2 5.5-5.2s5 1.7 5.5 5.2v1z" fill="black" stroke="black" stroke-width="5.4"></path>
+              </mask>
+            </defs>
+            <g class="work-rail-icon-outline"><circle cx="9" cy="8" r="3"></circle><circle cx="17" cy="9" r="2.5"></circle><path d="M3.5 19c.5-3.5 2.4-5.2 5.5-5.2s5 1.7 5.5 5.2M14 15.25c.8-.5 1.8-.75 3-.75 2.5 0 4.1 1.5 4.5 4.5"></path></g>
+            <g class="work-rail-icon-fill" fill="currentColor">
+              <circle cx="17" cy="9" r="2.5"></circle>
+              <g mask="url(#work-rail-users-separation)"><path d="M12.5 20v-1c.4-3 2-4.5 4.5-4.5s4.1 1.5 4.5 4.5v1z"></path></g>
+              <circle cx="9" cy="8" r="3"></circle><path d="M3.5 20v-1c.5-3.5 2.4-5.2 5.5-5.2s5 1.7 5.5 5.2v1z"></path>
+            </g>
+          </svg>
+          <span class="work-rail-label" data-i18n="shell.users">Session Users</span>
+        </button>
+        <button type="button" class="work-rail-button work-rail-settings" id="work-rail-settings" role="tab"
+          data-host-workspace="settings" data-compact-page="my" aria-controls="host-workspace-settings" aria-selected="false" tabindex="-1">
+          <svg class="work-rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="work-rail-icon-outline">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.09a2 2 0 0 1 1 1.74v.5a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </g><g class="work-rail-icon-fill" fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.09a2 2 0 0 1 1 1.74v.5a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.09a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z M15.4 12a3.4 3.4 0 1 0 -6.8 0a3.4 3.4 0 1 0 6.8 0z"></path></g></svg>
+          <span class="work-rail-label" data-i18n="shell.settings">设置</span>
+          <span class="work-rail-update-dot hidden" id="settings-update-indicator" role="status"></span>
+        </button>
+      </nav>
+      </main>
+    </div>
+
+    <nav class="android-host-only android-host-dock" id="android-host-dock" aria-label="主要页面" data-i18n-aria-label="mobile.navigation" hidden>
+      <button type="button" data-android-page="playback" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><g class="work-rail-icon-outline"><path d="m9 5 11 7-11 7Z"/><path d="M4 5v14"/></g><g class="work-rail-icon-fill"><path d="m9 5 11 7-11 7Z" fill="currentColor"/><path d="M4 5v14"/></g></svg><span data-i18n="mobile.playback">播放</span>
+      </button>
+      <button type="button" data-android-page="queue" data-shared-workspace="queue" data-workspace-icon></button>
+      <button type="button" data-android-page="request" data-shared-workspace="request" data-workspace-icon></button>
+      <button type="button" data-android-page="users" data-shared-workspace="users" data-workspace-icon><span class="android-dock-short-label" data-i18n="mobile.usersShort">本场用户</span></button>
+      <button type="button" data-android-page="my">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><g class="work-rail-icon-outline"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></g><g class="work-rail-icon-fill"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21a8 8 0 0 1 16 0Z" fill="currentColor"/></g></svg><span data-i18n="mobile.me">我的</span>
+      </button>
+    </nav>
+  </div>
+  <div class="app-toast hidden" id="app-toast" role="status" aria-live="polite"></div>
+
+  <!-- Templates -->
+  <template id="playlist-item-template">
+    <article class="song-item">
+      <div class="song-badge-column" draggable="true" data-drag-handle>
+        <div class="song-progress-badge">
+          <svg class="badge-loader circular" viewBox="25 25 50 50">
+            <circle class="path-fancy" cx="50" cy="50" r="20" fill="none" stroke-width="1.5" stroke-miterlimit="10"
+              pathLength="100" />
+          </svg>
+          <span class="song-index-label"></span>
+          <svg class="song-badge-error" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+          <span class="song-badge-check hidden">✓</span>
+        </div>
+        <button type="button" class="cache-retry-button song-retry-button hidden" data-action="retry-cache"
+          draggable="false" title="重新下载缓存" aria-label="重新下载缓存" data-i18n-title="cache.retryDownload"
+          data-i18n-aria-label="cache.retryDownload">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-linecap="round"
+              stroke-linejoin="round" stroke-width="2" />
+          </svg>
+        </button>
+        <span class="song-size-label"></span>
+      </div>
+      <div class="song-main">
+        <h3 class="song-title"></h3>
+        <div class="song-meta-row">
+          <span class="song-requester hidden"></span>
+          <div class="song-actions-wrap">
+            <div class="song-actions menu-content hidden" role="menu">
+              <button type="button" data-action="move-up" class="icon-button secondary-button queue-move-button"
+                role="menuitem" title="上移" aria-label="上移" data-i18n-title="common.moveUp"
+                data-i18n-aria-label="common.moveUp">↑</button>
+              <button type="button" data-action="move-down" class="icon-button secondary-button queue-move-button"
+                role="menuitem" title="下移" aria-label="下移" data-i18n-title="common.moveDown"
+                data-i18n-aria-label="common.moveDown">↓</button>
+              <button type="button" data-action="play-now" class="primary-button" role="menuitem"
+                data-i18n="list.playNow">立即播放</button>
+              <button type="button" data-action="move-next" class="secondary-button" role="menuitem"
+                data-i18n="request.moveNext">顶歌</button>
+              <button type="button" data-action="remove" class="icon-button danger-button" role="menuitem"
+                title="移除" aria-label="移除"
+                data-i18n-title="common.remove" data-i18n-aria-label="common.remove">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-1 6h2v8H8V9Zm6 0h2v8h-2V9ZM7 7h10l-.8 12.2A2 2 0 0 1 14.2 21H9.8a2 2 0 0 1-1.99-1.8L7 7Z"
+                    fill="currentColor" />
+                </svg>
+              </button>
+            </div>
+            <button type="button" class="menu-toggle" data-action="toggle-menu" aria-label="更多操作"
+              aria-haspopup="menu" aria-expanded="false" data-i18n-aria-label="common.moreActions">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <p class="song-note hidden"></p>
+      </div>
+    </article>
+  </template>
+
+  <template id="history-item-template">
+    <article class="history-item">
+      <div class="history-main">
+        <h3 class="history-title"></h3>
+        <div class="history-meta-row">
+          <span class="history-time"></span>
+          <span class="history-count"></span>
+          <span class="history-requester hidden"></span>
+          <div class="history-actions-wrap">
+            <div class="history-actions menu-content hidden" role="menu">
+              <button type="button" data-action="history-tail" class="primary-button" role="menuitem"
+                data-i18n="request.submit">点歌</button>
+              <button type="button" data-action="history-next" class="secondary-button" role="menuitem"
+                data-i18n="request.moveNext">顶歌</button>
+              <button type="button" data-action="history-remove" class="icon-button danger-button" role="menuitem" title="移除"
+                aria-label="移除" data-i18n-title="common.remove" data-i18n-aria-label="common.remove">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-1 6h2v8H8V9Zm6 0h2v8h-2V9ZM7 7h10l-.8 12.2A2 2 0 0 1 14.2 21H9.8a2 2 0 0 1-1.99-1.8L7 7Z"
+                    fill="currentColor" />
+                </svg>
+              </button>
+            </div>
+            <button type="button" class="menu-toggle" data-action="toggle-menu" aria-label="更多操作"
+              aria-haspopup="menu" aria-expanded="false" data-i18n-aria-label="common.moreActions">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <div class="selection-modal-backdrop confirm-export-backdrop hidden" id="confirm-export-backdrop" aria-hidden="true"></div>
+  <div class="confirm-popover hidden" id="confirm-popover" role="dialog" aria-modal="false">
+    <h2 id="confirm-title" class="hidden">导出歌单</h2>
+    <button type="button" id="confirm-close" class="banner-close" aria-label="关闭" data-i18n-aria-label="common.close"><svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+    <p class="confirm-text" id="confirm-text" data-i18n="confirm.default">确定执行这个操作吗？</p>
+    <p id="confirm-manual-update" class="confirm-manual-update hidden"></p>
+    <div id="confirm-source-field" class="export-field hidden">
+    <div class="cache-advanced-label-row cache-contextual-info-region">
+      <label for="confirm-source" data-i18n="history.exportRange">导出范围</label>
+      <span class="cache-advanced-info">
+        <button type="button" class="cache-advanced-info-button" aria-expanded="false" aria-describedby="confirm-source-info" data-i18n-aria-label="common.moreInfo" aria-label="更多说明"><span class="contextual-info-glyph" aria-hidden="true">i</span></button>
+        <span id="confirm-source-info" class="cache-advanced-tooltip" role="tooltip" data-i18n="history.exportRangeHint">本场记录为本次启动后已播放的歌曲，历史记录为累积点歌历史</span>
+      </span>
+    </div>
+    <select id="confirm-source" class="confirm-source hidden" aria-label="导出范围"
+      data-i18n-aria-label="history.exportRange">
+      <option value="played" data-i18n="history.playedSource">本场记录</option>
+      <option value="history" data-i18n="history.allSource">全部历史</option>
+    </select>
+    </div>
+    <div id="confirm-page-size-field" class="export-field hidden">
+    <div class="cache-advanced-label-row cache-contextual-info-region">
+      <label for="confirm-page-size" data-i18n="history.exportPageSizeLabel">图片每页歌曲数</label>
+      <span class="cache-advanced-info">
+        <button type="button" class="cache-advanced-info-button" aria-expanded="false" aria-describedby="confirm-page-size-note" data-i18n-aria-label="common.moreInfo" aria-label="更多说明"><span class="contextual-info-glyph" aria-hidden="true">i</span></button>
+        <span id="confirm-page-size-note" class="cache-advanced-tooltip" role="tooltip" data-i18n="history.exportPageSizeNote">仅影响图片分页，CSV会导出完整列表</span>
+      </span>
+    </div>
+    <select id="confirm-page-size" class="confirm-page-size hidden" aria-label="图片每页歌曲数"
+      data-i18n-aria-label="history.exportPageSizeLabel">
+      <option value="200" selected data-i18n="history.exportPageSize200">每页 200 首</option>
+      <option value="150" data-i18n="history.exportPageSize150">每页 150 首</option>
+      <option value="100" data-i18n="history.exportPageSize100">每页 100 首</option>
+      <option value="80" data-i18n="history.exportPageSize80">每页 80 首</option>
+      <option value="60" data-i18n="history.exportPageSize60">每页 60 首</option>
+      <option value="50" data-i18n="history.exportPageSize50">每页 50 首</option>
+    </select>
+    </div>
+    <div class="confirm-actions">
+      <button type="button" id="confirm-cancel" class="toolbar-button" data-i18n="common.cancel">取消</button>
+      <button type="button" id="confirm-secondary" class="toolbar-button hidden" data-i18n="history.exportCsv">导出
+        CSV</button>
+      <button type="button" id="confirm-ok" class="next-button" data-i18n="common.confirm">确认</button>
+    </div>
+  </div>
+
+  <div class="selection-modal request-workspace-modal hidden" id="request-workspace-modal"
+    role="dialog" aria-modal="true" aria-labelledby="workspace-request-heading">
+    <div class="selection-modal-backdrop" id="request-workspace-modal-backdrop"></div>
+    <div class="selection-modal-card" id="request-workspace-modal-card"></div>
+  </div>
+
+  <div class="selection-modal hidden" id="binding-modal" role="dialog" aria-modal="true">
+    <div class="selection-modal-backdrop" id="binding-modal-backdrop"></div>
+    <div class="selection-modal-card">
+      <div class="selection-modal-head host-peer-head">
+        <div class="host-peer-heading">
+          <div class="binding-modal-title-row cache-contextual-info-region">
+            <h2 data-i18n="binding.title">选择分 P</h2>
+            <span class="cache-advanced-info">
+              <button type="button" class="cache-advanced-info-button" aria-expanded="false"
+                aria-describedby="binding-modal-help" data-i18n-aria-label="common.moreInfo"
+                aria-label="更多说明"><span class="contextual-info-glyph" aria-hidden="true">i</span></button>
+              <span class="cache-advanced-tooltip" id="binding-modal-help" role="tooltip"
+                data-i18n="binding.help">选择一个分 P 作为视频画面，再选择至少一个分 P 作为可切换的音频。</span>
+            </span>
+          </div>
+        </div>
+        <button type="button" id="binding-modal-close" class="banner-close" aria-label="关闭"
+          data-i18n-aria-label="common.close"><svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+      </div>
+      <div class="selection-modal-grid">
+        <section class="selection-modal-column">
+          <h3 data-i18n="binding.video">视频画面（选一个）</h3>
+          <div id="binding-video-options" class="selection-option-list"></div>
+        </section>
+        <section class="selection-modal-column">
+          <h3 data-i18n="binding.audio">音频轨道（至少选一个）</h3>
+          <div id="binding-audio-options" class="selection-option-list"></div>
+        </section>
+      </div>
+      <div class="selection-modal-actions">
+        <button type="button" id="binding-modal-cancel" class="toolbar-button" data-i18n="common.cancel">取消</button>
+        <button type="button" id="binding-modal-confirm" class="next-button" data-i18n="binding.confirm">点歌</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="selection-modal hidden" id="gatcha-favlist-modal" role="dialog" aria-modal="true">
+    <div class="selection-modal-backdrop" id="gatcha-favlist-modal-backdrop"></div>
+    <div class="selection-modal-card selection-modal-card-single">
+      <div class="selection-modal-head host-peer-head">
+        <div class="host-peer-heading">
+          <h2 data-i18n="favlist.title">选择收藏夹</h2>
+        </div>
+        <button type="button" id="gatcha-favlist-modal-close" class="banner-close" aria-label="关闭"
+          data-i18n-aria-label="common.close"><svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+      </div>
+      <p class="selection-modal-text hidden" id="gatcha-favlist-modal-text"></p>
+      <div class="selection-modal-grid selection-modal-grid-single">
+        <section class="selection-modal-column">
+          <h3><span data-i18n="favlist.folder">收藏夹</span> <span class="queue-count" id="gatcha-favlist-count"></span></h3>
+          <div id="gatcha-favlist-options" class="selection-option-list"></div>
+        </section>
+      </div>
+      <div class="selection-modal-actions">
+        <button type="button" id="gatcha-favlist-modal-cancel" class="toolbar-button"
+          data-i18n="common.cancel">取消</button>
+        <button type="button" id="gatcha-favlist-modal-confirm" class="next-button"
+          data-i18n="favlist.confirm">拉取选中收藏夹</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="selection-modal hidden" id="gatcha-pool-config-modal" role="dialog" aria-modal="true">
+    <div class="selection-modal-backdrop" id="gatcha-pool-config-modal-backdrop"></div>
+    <div class="selection-modal-card gatcha-pool-config-card">
+      <div class="selection-modal-head host-peer-head">
+        <div class="host-peer-heading">
+          <h2 data-i18n="gatcha.poolConfigTitle">卡池设置</h2>
+        </div>
+        <div class="pool-config-head-actions">
+          <button type="button" id="gatcha-pool-config-modal-reset" class="toolbar-button ghost"
+            data-i18n="common.reset">重置</button>
+          <button type="button" id="gatcha-pool-config-modal-close" class="banner-close" aria-label="关闭"
+            data-i18n-aria-label="common.close"><svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+        </div>
+      </div>
+      <div class="gatcha-scope-tabs" data-gatcha-scope-tabs role="tablist" hidden></div>
+      <select id="gatcha-pool-scope" class="gatcha-scope-select" hidden tabindex="-1" aria-hidden="true"></select>
+      <div class="gatcha-scope-panel" data-gatcha-scope-panel hidden></div>
+      <div class="pool-config-weight-row" data-gatcha-personal-pool>
+        <span data-i18n="gatcha.poolWeight">抽取概率</span>
+        <strong id="gatcha-pool-weight-label">UID 50% | 收藏夹 50%</strong>
+        <input type="range" id="gatcha-pool-weight-slider" class="volume-slider pool-config-weight-slider"
+          min="0" max="100" step="1" value="50" />
+      </div>
+      <div id="gatcha-pool-source-list" class="selection-modal-grid pool-config-source-list" data-gatcha-personal-pool tabindex="0"
+        aria-label="卡池来源列表" data-i18n-aria-label="gatcha.poolSourceListLabel">
+        <section class="selection-modal-column pool-config-column">
+          <div class="pool-config-list-head">
+            <h3 data-i18n="gatcha.uidPool">关注 UID 池</h3>
+            <div class="pool-config-bulk-actions">
+              <button type="button" id="gatcha-pool-uid-select-all" class="toolbar-button ghost"
+                data-i18n="gatcha.poolSelectAll">全选</button>
+              <button type="button" id="gatcha-pool-uid-select-none" class="toolbar-button ghost"
+                data-i18n="gatcha.poolSelectNone">全不选</button>
+            </div>
+          </div>
+          <div id="gatcha-pool-uid-options" class="selection-option-list"></div>
+        </section>
+        <section class="selection-modal-column pool-config-column">
+          <div class="pool-config-list-head">
+            <h3 data-i18n="gatcha.favlistPool">收藏夹池</h3>
+            <div class="pool-config-bulk-actions">
+              <button type="button" id="gatcha-pool-favlist-select-all" class="toolbar-button ghost"
+                data-i18n="gatcha.poolSelectAll">全选</button>
+              <button type="button" id="gatcha-pool-favlist-select-none" class="toolbar-button ghost"
+                data-i18n="gatcha.poolSelectNone">全不选</button>
+            </div>
+          </div>
+          <div id="gatcha-pool-favlist-options" class="selection-option-list"></div>
+        </section>
+      </div>
+      <p class="gatcha-message" id="gatcha-pool-config-message" role="status"></p>
+      <p class="gatcha-scope-summary" data-gatcha-scope-summary aria-live="polite" hidden></p>
+      <div class="selection-modal-actions">
+        <button type="button" id="gatcha-pool-config-modal-cancel" class="toolbar-button"
+          data-i18n="common.cancel">取消</button>
+        <button type="button" id="gatcha-pool-config-modal-save" class="next-button"
+          data-i18n="gatcha.poolSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="selection-modal hidden" id="bilikara-secret-modal" role="dialog" aria-modal="true">
+    <div class="selection-modal-backdrop" id="bilikara-secret-backdrop"></div>
+    <div class="selection-modal-card selection-modal-card-single bilikara-secret-card">
+      <div class="selection-modal-head host-peer-head">
+        <div class="host-peer-heading">
+          <h2 data-i18n="secret.title">访问验证</h2>
+        </div>
+        <button type="button" id="bilikara-secret-close" data-i18n-aria-label="common.close" class="banner-close" aria-label="关闭"><svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+      </div>
+      <form id="bilikara-secret-form" class="bilikara-secret-form">
+        <div class="input-group">
+          <input type="password" id="bilikara-secret-input" autocomplete="off" spellcheck="false"
+            aria-label="BILIKARA_ADMIN_SECRET" placeholder="BILIKARA_ADMIN_SECRET">
+        </div>
+        <p class="search-message" id="bilikara-secret-message" role="status"></p>
+        <div class="selection-modal-actions">
+          <button type="button" id="bilikara-secret-cancel" data-i18n="common.cancel" class="toolbar-button">取消</button>
+          <button type="submit" id="bilikara-secret-confirm" data-i18n="common.confirm" class="next-button">确认</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="selection-modal hidden" id="developer-tag-reset-modal" role="dialog" aria-modal="true">
+    <div class="selection-modal-backdrop" id="developer-tag-reset-backdrop"></div>
+    <div class="selection-modal-card selection-modal-card-single developer-tag-reset-card">
+      <div class="selection-modal-head host-peer-head">
+        <div class="host-peer-heading">
+          <h2 id="developer-tag-reset-title" data-i18n="developer.reset">重置标签字段</h2>
+        </div>
+        <button type="button" id="developer-tag-reset-close" data-i18n-aria-label="common.close" class="banner-close" aria-label="关闭"><svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+      </div>
+      <p class="selection-modal-text" id="developer-tag-reset-text"></p>
+      <div class="developer-tag-reset-fields" id="developer-tag-reset-fields"></div>
+      <div class="developer-tag-reset-note" id="developer-tag-reset-note" data-i18n="developer.resetNote">
+        确认后目标变更：清空 tag_1-5、preserved_2-5，并将 tag_status 改为 0。
+      </div>
+      <p id="developer-tag-reset-error" class="search-message is-error" role="alert" hidden></p>
+      <div class="selection-modal-actions">
+        <button type="button" id="developer-tag-reset-cancel" data-i18n="common.cancel" class="toolbar-button">取消</button>
+        <button type="button" id="developer-tag-reset-delete-mid" data-i18n="developer.deleteByMid" class="toolbar-button danger-button hidden">按 MID
+          删除</button>
+        <button type="button" id="developer-tag-reset-confirm" data-i18n="developer.confirmReset" class="next-button">确认重置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="selection-modal hidden" id="announcements-modal" role="dialog" aria-modal="true" aria-labelledby="announcements-title">
+    <div class="selection-modal-backdrop" id="announcements-backdrop"></div>
+    <div class="selection-modal-card announcement-card">
+      <div class="selection-modal-head">
+        <h2 id="announcements-title" data-i18n="announcements.title">更新公告</h2>
+        <button type="button" id="announcements-close" class="banner-close" aria-label="关闭" data-i18n-aria-label="common.close"><svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+      </div>
+      <div id="announcements-content" tabindex="0"></div>
+      <p id="announcements-status" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <dialog id="android-remote-dialog" class="history-export-dialog" aria-labelledby="android-remote-title">
+    <div class="selection-modal-head">
+      <h2 id="android-remote-title" data-i18n="remoteMode.scan">扫描 Host 的局域网或公网房间二维码</h2>
+      <button type="button" class="banner-close" id="android-remote-close" data-i18n-aria-label="common.close" aria-label="关闭">
+        <svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div id="android-remote-scanner"></div>
+    <p id="android-remote-confirmation" hidden data-i18n="remoteMode.warning">本机 Host 将停止，其他点歌设备会断开。</p>
+    <p id="android-remote-status" role="status"></p>
+    <div class="android-remote-actions">
+      <button type="button" class="toolbar-button purek-action" id="android-remote-force" hidden data-i18n="remoteMode.force">仍然切换</button>
+      <button type="button" class="toolbar-button purek-action" id="android-remote-cancel" data-i18n="common.cancel">取消</button>
+      <button type="button" class="toolbar-button purek-action purek-primary" id="android-remote-enter" hidden data-i18n="remoteMode.enter">切换到 Remote</button>
+    </div>
+  </dialog>
+
+  <div class="selection-modal hidden" id="purek-modal" role="dialog" aria-modal="true" aria-labelledby="purek-dialog-title">
+    <div class="selection-modal-backdrop" id="purek-modal-backdrop"></div>
+    <div class="selection-modal-card purek-card">
+      <div class="selection-modal-head">
+        <div class="purek-dialog-heading cache-contextual-info-region">
+          <h2 id="purek-dialog-title" data-i18n="ktv.selectDevice">选择扫码设备</h2>
+          <span class="cache-advanced-info">
+            <button type="button" class="cache-advanced-info-button" id="purek-dialog-help" aria-expanded="false" aria-describedby="purek-dialog-info" data-i18n-aria-label="common.moreInfo" aria-label="更多说明"><span class="contextual-info-glyph" aria-hidden="true">i</span></button>
+            <span class="cache-advanced-tooltip" id="purek-dialog-info" role="tooltip">
+              <span id="purek-dialog-acquisition-help" data-i18n="ktv.hostHelp">已认证并登记身份的本地局域网或公网 Remote 均可协助。邀请 60 秒内有效，许可限时 5 分钟并绑定当前连接，须经 Host 批准。Host 必须能访问房台。本地 HTTP 未加密，二维码授权信息经局域网传输，图片只在手机识别。跨断线恢复仅支持公网连接；本地连接断线后重新申请并扫码。</span>
+              <span id="purek-output-details" hidden></span>
+              <span id="purek-output-hint" data-i18n="purek.outputHint" hidden>实验性媒体输出尚未通过实机验证。系统扩展显示器仍可从双屏菜单选择。</span>
+            </span>
+          </span>
+        </div>
+        <button type="button" class="banner-close" id="purek-close" data-i18n-aria-label="common.close" aria-label="关闭"><svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+      </div>
+      <div class="purek-body">
+        <section class="purek-receivers" aria-labelledby="cast-devices-title">
+          <div class="purek-room-line">
+            <h3 id="cast-devices-title" data-i18n="cast.devices">局域网设备</h3>
+            <button type="button" class="toolbar-button purek-action" id="cast-discover" data-i18n="cast.discover">查找设备</button>
+          </div>
+          <p id="cast-status" role="status" aria-live="polite"></p>
+          <div class="purek-assistance-actions" id="cast-wait-actions" hidden>
+            <button type="button" class="toolbar-button purek-action" id="cast-wait-reconnect" data-i18n="cast.retryNow"></button>
+            <button type="button" class="toolbar-button purek-action" id="cast-wait-disconnect" data-i18n="purek.disconnect"></button>
+          </div>
+          <p id="cast-switch-status" role="status" hidden></p>
+          <p id="cast-switch-warning" hidden></p>
+          <div id="cast-devices"></div>
+          <p id="cast-empty" data-i18n="cast.empty"></p>
+          <p id="cast-empty-hint" role="status" hidden></p>
+          <p id="cast-detection-status" role="status" hidden></p>
+          <button type="button" class="toolbar-button purek-action" id="cast-detect-wifi" data-i18n="network.sameSsid.detect" hidden></button>
+          <button type="button" class="toolbar-button purek-action" id="cast-open-location" data-i18n="network.openLocationSettings" hidden></button>
+          <button type="button" class="toolbar-button purek-action" id="cast-open-wifi" data-i18n="network.openWifiSettings" hidden></button>
+          <p id="cast-gated-mismatch" class="cast-mode-label" role="status" hidden></p>
+          <button type="button" class="toolbar-button purek-action" id="cast-cancel-operation" data-i18n="common.cancel" hidden>取消</button>
+        </section>
+        <p id="ktv-host-session" role="status" aria-live="polite"></p>
+        <div id="ktv-host-devices" class="ktv-host-devices"></div>
+        <div id="ktv-host-local-scan" hidden>
+          <div id="ktv-host-scan-view"></div>
+        </div>
+        <div id="ktv-host-qr-result" hidden>
+          <p id="ktv-host-qr-preview" role="status" dir="auto"></p>
+          <p id="ktv-host-qr-hint" data-i18n="qr.leboHint" hidden></p>
+          <div class="purek-assistance-actions">
+            <button type="button" class="toolbar-button purek-action" id="ktv-host-qr-copy" data-i18n="qr.copy" hidden>复制</button>
+            <button type="button" class="toolbar-button purek-action purek-primary" id="ktv-host-qr-open" data-i18n="qr.open" hidden>打开链接</button>
+          </div>
+        </div>
+        <div id="ktv-host-authorization" hidden>
+          <p data-i18n="ktv.hostWechatHelp"></p>
+          <button type="button" class="toolbar-button purek-action" id="ktv-host-load-authorization" data-i18n="ktv.loadAuthorization" hidden>获取官方授权链接</button>
+          <input id="ktv-host-authorization-url" readonly autocomplete="off" spellcheck="false" data-i18n-aria-label="ktv.authorizationLink" hidden>
+          <button type="button" class="toolbar-button purek-action" id="ktv-host-copy-authorization" data-i18n="purek.authorize" hidden>复制微信授权链接</button>
+        </div>
+        <div id="ktv-host-empty" hidden>
+          <p data-i18n="ktv.noDevices">没有可邀请的在线 Remote。请用手机扫描 Host 的 Remote 连接二维码并登记身份。</p>
+          <button type="button" class="toolbar-button purek-action" id="ktv-host-pair" data-i18n="ktv.pair">显示 Remote 连接二维码</button>
+        </div>
+        <details class="purek-dlna-entry" id="purek-dlna-entry">
+          <summary tabindex="0" data-i18n="purek.manualAddress">手动输入设备地址或纯 K 链接</summary>
+          <form id="purek-dlna-form">
+            <input type="url" class="host-text-input" id="purek-dlna-url" required autocomplete="off" spellcheck="false" data-i18n-aria-label="purek.manualAddress" aria-label="设备地址或纯 K 链接" aria-describedby="purek-dlna-hint" placeholder="http://192.168.1.20:8200/description.xml">
+            <button type="submit" class="toolbar-button purek-action purek-primary" id="purek-dlna-connect" data-i18n="purek.connectShort">连接</button>
+          </form>
+          <label class="purek-confirm-address"><input type="checkbox" id="purek-address-confirmed"><span data-i18n="purek.addressConfirmed">确认链接来自当前门店房台</span></label>
+          <p id="purek-dlna-hint" data-i18n="purek.manualAddressHint">输入设备提供的 DLNA 地址，或当前房台的纯 K 链接并完成授权。连接后，用 DLNA 开关切换播放输出。</p>
+        </details>
+        <div class="purek-assistance-actions">
+          <button type="button" class="toolbar-button purek-action" id="ktv-host-reject" data-i18n="ktv.decline" hidden>拒绝</button>
+          <button type="button" class="toolbar-button purek-action purek-primary" id="ktv-host-approve" data-i18n="ktv.approve" hidden>允许此次扫描</button>
+          <button type="button" class="toolbar-button purek-action" id="ktv-host-cancel" data-i18n="ktv.cancelSession" hidden>取消本次协助</button>
+        </div>
+        <div id="purek-authorization-step" hidden>
+          <div class="purek-room-line">
+            <div class="purek-room-title"><strong id="purek-room-name"></strong><span id="purek-output-status" role="status" hidden></span></div>
+            <button type="button" class="toolbar-button purek-action" id="purek-probe" data-i18n="purek.output.probe" hidden>重新检查</button>
+          </div>
+          <div id="purek-media-controls" hidden><div data-media-output="room" hidden></div></div>
+        </div>
+        <p id="purek-error" role="alert" hidden></p>
+      </div>
+      <div class="selection-modal-actions purek-actions">
+        <button type="button" class="toolbar-button purek-action" id="purek-cancel" data-i18n="common.cancel">取消</button>
+        <button type="button" class="toolbar-button purek-primary purek-action" id="purek-submit" data-i18n="purek.continue">继续</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/part-selector.js" defer></script>
+  <script src="/qr-decoder.js" defer></script>
+  <script src="/ktv-scanner.js" defer></script>
+  <script src="/request-input.js" defer></script>
+  <script src="/media-backend.js" defer></script>
+  <script src="/native-playback.js" defer></script>
+  <script src="/audio-clock.js" defer></script>
+  <script src="/pitch-player.js" defer></script>
+  <script src="/export-guard.js" defer></script>
+  <script src="/source-status.js" defer></script>
+  <script src="/result-pagination.js" defer></script>
+  <script src="/subtab-swipe.js" defer></script>
+  <script src="/source-removal.js" defer></script>
+  <script src="/catalog-categories.js" defer></script>
+  <script src="/browse-search.js" defer></script>
+  <script src="/export-download.js" defer></script>
+  <script src="/performance-recording.js" defer></script>
+  <script src="/diagnostics-copy.js" defer></script>
+  <script src="/song-detail.js" defer></script>
+  <script src="/presentation-scene.js" defer></script>
+  <script src="/presentation-renderer.js" defer></script>
+  <script src="/presentation-sync.js" defer></script>
+  <script src="/android-presentation.js" defer></script>
+  <script src="/internet-remote-transport.js" defer></script>
+  <script src="/network-diagnostics.js" defer></script>
+  <script src="/internet-remote-host.js" defer></script>
+  <script src="/host-language.js" defer></script>
+  <script src="/volume-control.js" defer></script>
+  <script src="/incoming-request.js"></script>
+  <script src="/presentation-feedback.js"></script>
+  <script src="/fullscreen-controls.js"></script>
+  <script src="/queue-defer.js" defer></script>
+  <script src="/session-user-editor.js" defer></script>
+  <script src="/playback-restart.js" defer></script>
+  <script src="/desktop-platform.js" defer></script>
+  <script src="/android-platform.js" defer></script>
+  <script src="/host-updates.js" defer></script>
+  <script src="/media-output.js" defer></script>
+  <script src="/native-output.js" defer></script>
+  <script src="/runtime-select.js" defer></script>
+  <script src="/default-audio-track.js" defer></script>
+  <script src="/host-observation-clock.js" defer></script>
+  <script src="/play-stats.js" defer></script>
+  <script src="/gatcha-dice.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script src="/cast-self-test.js" defer></script>
+  <script src="/purek-room.js" defer></script>
+  <script src="/android-remote-mode.js" defer></script>
+  <script src="/android-export.js" defer></script>
+  <script src="/android-playback.js" defer></script>
+  <script src="/native-session.js" defer></script>
+  <dialog id="user-sync-dialog" class="user-sync-dialog" aria-labelledby="user-sync-title">
+    <div class="selection-modal-head"><h2 id="user-sync-title" data-i18n="userSync.manage">管理账号记录</h2>
+      <button type="button" class="banner-close" id="user-sync-close" aria-label="关闭" data-i18n-aria-label="common.close"><svg class="close-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" /></svg></button></div>
+    <label id="user-sync-member-label" hidden><span data-i18n="userSync.linkMember">关联本场成员</span>
+      <select id="user-sync-member"></select>
+    </label>
+    <select id="user-sync-category" aria-label="记录类别" data-i18n-aria-label="userSync.manage">
+      <option value="singers" data-i18n="userSync.singers">点歌者</option>
+      <option value="songs" data-i18n="userSync.songs">演唱记录</option>
+      <option value="favlists" data-i18n="userSync.favlists">收藏夹</option>
+      <option value="sources" data-i18n="userSync.sources">来源</option>
+    </select>
+    <p id="user-sync-limit" data-i18n="userSync.capacity" hidden></p>
+    <div id="user-sync-list"></div><div id="user-sync-pager" hidden>
+      <button id="user-sync-prev" type="button" class="toolbar-button" data-i18n="userSync.prev">上一页</button>
+      <button id="user-sync-next" type="button" class="toolbar-button" data-i18n="userSync.next">下一页</button>
+    </div>
+    <p role="status" id="user-sync-feedback"></p>
+    <button type="button" id="user-sync-clear" class="toolbar-button action-destructive" data-i18n="userSync.clear">清空账号</button>
+  </dialog>
+  <script src="/user-sync.js" defer></script>
+  <script src="/announcements.js" defer></script>
+  <script src="/host-layout-preferences.js" defer></script>
+  <script src="/android-layout.js" defer></script>
+  <script src="/host-layout.js" defer></script>
+  <script src="/host-subtab-swipe.js" defer></script>
+  <script src="/ios-host.js" defer></script>
+  <script src="/android-host.js" defer></script>
+</body>
+
+</html>
